@@ -1,0 +1,45 @@
+# Thread & Thrift Ledger
+
+A lightweight tracking dashboard for **Thread & Thrift**, a textile upcycling programme at Desa Mentari Block 6 — part of a Sunway University community service assignment under Theme 6 (Waste-to-Community Value).
+
+Residents drop off old fabric, a volunteer sewing group turns it into tote bags, rags, cushion covers and other items, and a "data steward" logs everything here — fabric collected, items made, where they went, and who's involved — so the programme's impact can be tracked even for residents without smartphones.
+
+## Live demo
+
+[View the live artifact](https://claude.ai/artifact/5gczonrbg4MSestRCqDocv)
+
+## Features
+
+- **Dashboard** — key stats at a glance: fabric diverted (kg), items made, blocks participating, sessions run, estimated CO₂ saved, and a Sustainability Index scored against the programme's monthly targets (30 kg fabric / 12 items / 12 donors)
+- **Charts** — fabric collected by month, breakdown of items made by type, and sales by week (all rendered as inline SVG bar charts, no external chart library)
+- **Log a Drop-off** — data stewards record date, block, donor (optional), and one or more fabric types with weight per drop-off
+- **Log a Finished Item** — record item type, quantity, destination (returned to donor / family in need / local shop / sold / still with us), sale amount if sold, and who made it
+- **Donors & Participants** — automatically built directory of everyone who's dropped off fabric, searchable by name or block, with total kg and visit count
+- **Stakeholders** — a simple directory for community leaders, building management, shop partners, and volunteer coordinators
+- **CSV export** — download drop-offs, finished items, or sales as CSV files
+- **Demo mode** — a visual-only walkthrough that simulates activity without touching real data
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page structure and markup for all five tabs |
+| `style.css` | Styling — a "stitched ledger" visual concept (dashed stitch borders on stat tiles, craft-paper tones, light/dark theme support) |
+| `app.js` | All application logic: tab switching, form handling, SVG chart rendering, CSV export, demo mode, and live data sync |
+
+## How it works
+
+This project is built as a **Claude Artifact** with a built-in live database (accessed via `window.claude.use("db")` in `app.js`), so drop-off, item, and stakeholder records are shared and persisted automatically — not just a static mockup. If the database isn't available (e.g. in certain previews), forms disable gracefully with an explanatory message instead of failing silently.
+
+Data flows one way: residents' real activity is entered through the forms, stored in three collections (`donations`, `items`, `stakeholders`), and the dashboard, charts, and directories all derive their numbers from those collections in real time via `onSnapshot` listeners.
+
+## Known limitations
+
+- There's no Google Sheets/Drive live-sync — that would require connecting a Google Sheets/Drive connector to this account first. CSV export is the current way to get data out.
+- Demo mode is purely visual (random simulated numbers) and never writes to the real database.
+
+## Credits
+
+Built for Sunway University's "(L) Community Service" assignment, Theme 6: Waste-to-Community Value.
+
+References used in the mini-proposal: Khumalo et al. (2026); Moazzem et al. (2020), *Resources, Conservation and Recycling*; SWITCH-Asia (2024).
