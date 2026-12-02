@@ -4,10 +4,6 @@ A lightweight tracking dashboard for **Thread & Thrift**, a textile upcycling pr
 
 Residents drop off old fabric, a volunteer sewing group turns it into tote bags, rags, cushion covers and other items, and a "data steward" logs everything here — fabric collected, items made, where they went, and who's involved — so the programme's impact can be tracked even for residents without smartphones.
 
-## Live demo
-
-[View the live artifact](https://claude.ai/artifact/5gczonrbg4MSestRCqDocv)
-
 ## Features
 
 - **Dashboard** — key stats at a glance: fabric diverted (kg), items made, blocks participating, sessions run, estimated CO₂ saved, and a Sustainability Index scored against the programme's monthly targets (30 kg fabric / 12 items / 12 donors)
