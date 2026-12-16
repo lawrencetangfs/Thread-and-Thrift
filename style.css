@@ -518,8 +518,9 @@ fieldset.field legend { font-size: .88rem; font-weight: 600; padding: 0; margin-
 
 /* ---------- Forms ---------- */
 .form-panel { max-width: 620px; }
+.panel-follow { margin-top: .9rem; }
 .form-hint { color: var(--soft); font-size: .92rem; margin: -.4rem 0 1.1rem; }
-#donation-form, #item-form, #stakeholder-form {
+#donation-form, #item-form, #stakeholder-form, #session-form, #feedback-form, #handover-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
@@ -615,7 +616,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 @media (max-width: 600px) {
   .grid-3 { grid-template-columns: minmax(0, 1fr); }
-  #donation-form, #item-form, #stakeholder-form { grid-template-columns: minmax(0, 1fr); }
+  #donation-form, #item-form, #stakeholder-form, #session-form, #feedback-form, #handover-form { grid-template-columns: minmax(0, 1fr); }
   .fabric-row { grid-template-columns: minmax(0, 1fr) 6.5rem auto; }
   .panel { padding: 1rem 1rem 1.15rem; }
   .activity-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: .2rem; }

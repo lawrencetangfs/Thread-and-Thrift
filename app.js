@@ -5,25 +5,27 @@
   const SVGNS = "http://www.w3.org/2000/svg";
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const CO2_PER_KG = 3.2;        // kg CO2e avoided per kg textile diverted & reused (conservative; see tooltip)
-  const TARGET_KG_MONTH = 30;
-  const TARGET_ITEMS_MONTH = 12;
-  const TARGET_DONORS_MONTH = 12;
-  const TABS = ["dashboard", "log-donation", "log-item", "donors", "stakeholders"];
-  const COLLECTIONS = ["donations", "items", "stakeholders"];
+  // Monthly targets: weight and attendance from the Project Plan; items at its ratio of 30 per 25 kg.
+  const TARGETS_FIRST = { kg: 20, items: 24, people: 12 };
+  const TARGETS_LATER = { kg: 15, items: 18, people: 8 };
+  const TABS = ["dashboard", "log-donation", "log-item", "log-session", "feedback", "donors", "stakeholders"];
+  const COLLECTIONS = ["donations", "items", "stakeholders", "sessions", "feedback"];
   const DESTINATIONS = ["Returned to donor", "Family in need", "Local shop", "Sold", "Still with us"];
   const ACTIVITY_PREVIEW = 12;
   const ACTIVITY_MAX = 200;
   const LOAD_TIMEOUT_MS = 10000;
-  const NOUN = { donations: "drop-offs", items: "finished items", stakeholders: "stakeholders" };
+  const NOUN = { donations: "drop-offs", items: "finished items", stakeholders: "stakeholders", sessions: "sessions", feedback: "feedback" };
 
   const state = {
     donations: [],
     items: [],
     stakeholders: [],
-    loaded:    { donations: false, items: false, stakeholders: false },
-    confirmed: { donations: false, items: false, stakeholders: false }, // a non-cached snapshot has arrived
-    slow:      { donations: false, items: false, stakeholders: false },
-    failed:    { donations: false, items: false, stakeholders: false },
+    sessions: [],
+    feedback: [],
+    loaded:    {},
+    confirmed: {},           // a non-cached snapshot has arrived
+    slow:      {},
+    failed:    {},
     db: null,
     dbResolved: false,
     readOnly: false,
@@ -220,20 +222,29 @@
   }
   function itemsCSV() {
     const rows = state.items.slice().sort(byDateAsc).map((i) => [
-      i.date || "", i.itemType || "", i.quantity ?? "", i.destination || "", i.madeBy || "", i.saleAmount ?? "",
+      i.date || "", i.itemType || "", i.quantity ?? "", i.destination || "", i.madeBy || "", i.saleAmount ?? "", i.handedOn || "",
     ]);
-    return toCSV(["date", "item_type", "quantity", "destination", "made_by", "sale_amount_rm"], rows);
+    return toCSV(["date", "item_type", "quantity", "destination", "made_by", "sale_amount_rm", "handed_over"], rows);
   }
   function salesCSV() {
     const rows = state.items.filter(isSale).sort(byDateAsc).map((i) => [
-      i.date || "", i.itemType || "", i.quantity ?? "", i.saleAmount, i.madeBy || "",
+      saleDate(i), i.itemType || "", i.quantity ?? "", i.saleAmount, i.madeBy || "",
     ]);
     return toCSV(["date", "item_type", "quantity", "sale_amount_rm", "made_by"], rows);
   }
   const isSale = (i) => i.destination === "Sold" && Number(i.saleAmount) > 0;
+  const saleDate = (i) => i.handedOn || i.date || "";
+  function sessionsCSV() {
+    const rows = state.sessions.slice().sort(byDateAsc).map((s) => [s.date || "", s.participants ?? "", s.volunteers ?? "", s.usedKg ?? "", s.notes || ""]);
+    return toCSV(["date", "participants", "volunteers", "fabric_used_kg", "notes"], rows);
+  }
+  function feedbackCSV() {
+    const rows = state.feedback.slice().sort(byDateAsc).map((f) => [f.date || "", f.when || "", f.who || "", f.rating ?? "", f.comment || ""]);
+    return toCSV(["date", "when", "who", "rating", "comment"], rows);
+  }
 
   async function doExport(kind) {
-    if (!state.loaded.donations || !state.loaded.items) {
+    if (["donations", "items", "sessions", "feedback"].some((c) => !state.loaded[c])) {
       toast("Records are still loading. Try again in a moment.");
       return;
     }
@@ -241,6 +252,8 @@
       donations: () => ({ data: donationsCSV(), filename: "thread-and-thrift-dropoffs-" + todayISO() + ".csv" }),
       items:     () => ({ data: itemsCSV(),     filename: "thread-and-thrift-items-" + todayISO() + ".csv" }),
       sales:     () => ({ data: salesCSV(),     filename: "thread-and-thrift-sales-" + todayISO() + ".csv" }),
+      sessions:  () => ({ data: sessionsCSV(),  filename: "thread-and-thrift-sessions-" + todayISO() + ".csv" }),
+      feedback:  () => ({ data: feedbackCSV(),  filename: "thread-and-thrift-feedback-" + todayISO() + ".csv" }),
     };
     if (!jobs[kind]) return;
     const job = jobs[kind]();
@@ -364,8 +377,7 @@
     const items = state.items.reduce((s, i) => s + qtyOf(i), 0) + (demo ? demo.items : 0);
     const blocks = new Set(state.donations.map((d) => norm(d.block).toLowerCase()).filter(Boolean));
     const dates = new Set();
-    state.donations.forEach((d) => d.date && dates.add(d.date));
-    state.items.forEach((i) => i.date && dates.add(i.date));
+    state.sessions.forEach((s) => s.date && dates.add(s.date));
     if (demo) {
       demo.blocks.forEach((b) => blocks.add(b.toLowerCase()));
       demo.dates.forEach((d) => dates.add(d));
@@ -382,14 +394,31 @@
     const monthDonations = state.donations.filter((d) => monthKey(d.date) === mk);
     const monthKg = monthDonations.reduce((s, d) => s + kgOf(d), 0);
     const monthItems = state.items.filter((i) => monthKey(i.date) === mk).reduce((s, i) => s + qtyOf(i), 0);
-    const monthDonors = new Set(monthDonations.map((d) => norm(d.donor).toLowerCase()).filter(Boolean)).size;
+    const monthSessions = state.sessions.filter((s) => monthKey(s.date) === mk);
+    const best = (k) => Math.max(0, ...monthSessions.map((s) => Number(s[k]) || 0));
+    const target = targetsFor(mk);
     const index = Math.round(
-      40 * Math.min(1, monthKg / TARGET_KG_MONTH) +
-      30 * Math.min(1, monthItems / TARGET_ITEMS_MONTH) +
-      30 * Math.min(1, monthDonors / TARGET_DONORS_MONTH)
+      40 * Math.min(1, monthKg / target.kg) +
+      30 * Math.min(1, monthItems / target.items) +
+      15 * Math.min(1, best("participants") / target.people) +
+      15 * Math.min(1, best("volunteers") / target.people)
     );
     $("stat-index").textContent = String(index);
     $("index-fill").style.width = index + "%";
+
+    const collected = state.donations.reduce((s, d) => s + kgOf(d), 0);
+    const used = state.sessions.reduce((s, n) => s + (Number(n.usedKg) || 0), 0);
+    $("stat-reuse").textContent = state.sessions.length && collected > 0 ? fmt(Math.min(100, (used / collected) * 100)) + "%" : "—";
+
+    const latest = state.sessions.slice().sort(byDateAsc).pop();
+    $("stat-people").textContent = latest ? fmt((Number(latest.participants) || 0) + (Number(latest.volunteers) || 0)) : "—";
+    $("stat-people-unit").textContent = latest
+      ? fmt(latest.participants) + " participants, " + fmt(latest.volunteers) + " volunteers"
+      : "participants + volunteers";
+
+    const after = ratingsFor("After"), before = ratingsFor("Before");
+    $("stat-rating").textContent = after ? fmt(after.mean, 1) : "—";
+    $("stat-rating-unit").textContent = before ? "after a session (before: " + fmt(before.mean, 1) + ")" : "average after a session, out of 5";
   }
 
   // ---------- SVG bar chart, drawn at the container's real width ----------
@@ -497,7 +526,7 @@
       ariaLabel: "Kilograms of fabric collected by month: " + shown.map((m, i) => monthLabel(m) + " " + fmt(values[i], 1)).join(", "),
     });
     const thisMonth = byMonth.get(cur) || 0;
-    note.append("This month: ", el("strong", { text: fmt(thisMonth, 1) + " kg" }), " of the " + TARGET_KG_MONTH + " kg target");
+    note.append("This month: ", el("strong", { text: fmt(thisMonth, 1) + " kg" }), " of the " + targetsFor(cur).kg + " kg target");
   }
 
   function renderBars(wrap, rows, emptyText) {
@@ -554,7 +583,7 @@
     }
     const byWeek = new Map();
     sold.forEach((i) => {
-      const wk = weekStartISO(i.date);
+      const wk = weekStartISO(saleDate(i));
       if (wk) byWeek.set(wk, (byWeek.get(wk) || 0) + Number(i.saleAmount));
     });
     const keys = Array.from(byWeek.keys()).sort();
@@ -615,7 +644,7 @@
     return btn;
   }
   function refreshLists() {
-    keepFocus(() => { renderActivity(); renderStakeholders(); });
+    keepFocus(() => { renderActivity(); renderStakeholders(); renderSessions(); renderFeedback(); });
   }
 
   function renderActivity() {
@@ -684,6 +713,100 @@
     renderSales();
     renderDestinations();
     keepFocus(renderActivity);
+  }
+
+  // ---------- sessions & feedback ----------
+  function meanSd(values) {
+    if (!values.length) return null;
+    const mean = values.reduce((s, v) => s + v, 0) / values.length;
+    const sd = Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length);
+    return { mean, sd, n: values.length };
+  }
+  const ratingsFor = (when) => meanSd(state.feedback.filter((f) => f.when === when).map((f) => Number(f.rating)).filter((r) => r >= 1 && r <= 5));
+
+  // The first month with a logged session has the higher launch targets.
+  function targetsFor(mk) {
+    const first = state.sessions.map((s) => monthKey(s.date)).filter(Boolean).sort()[0];
+    return !first || mk <= first ? TARGETS_FIRST : TARGETS_LATER;
+  }
+
+  function listEntry(col, id, title, meta, notes, what) {
+    return el("div", { class: "entry" }, [
+      el("div", { class: "entry-main" }, [
+        el("span", { class: "entry-name", text: title }),
+        el("span", { class: "entry-meta", text: meta }),
+      ]),
+      canWrite() && id
+        ? deleteButton(col + ":" + id, "Remove", "Confirm remove", "Remove " + what,
+            () => state.db.collection(col).doc(id).delete())
+        : null,
+      notes ? el("p", { class: "entry-notes", text: notes }) : null,
+    ]);
+  }
+
+  function renderSessions() {
+    const wrap = $("session-list");
+    if (gate(wrap, ["sessions"])) return;
+    clear(wrap);
+    if (!state.sessions.length) { wrap.appendChild(emptyNote("No sessions logged yet.")); return; }
+    state.sessions.forEach((s) => {
+      wrap.appendChild(listEntry("sessions", s.id, shortDate(s.date),
+        fmt(s.participants) + " participants · " + fmt(s.volunteers) + " volunteers · " + fmt(s.usedKg, 1) + " kg used",
+        norm(s.notes), "session on " + shortDate(s.date)));
+    });
+  }
+
+  function renderFeedback() {
+    const wrap = $("feedback-list"), summary = $("feedback-summary");
+    summary.textContent = "";
+    if (gate(wrap, ["feedback"])) return;
+    clear(wrap);
+    if (!state.feedback.length) { wrap.appendChild(emptyNote("No feedback recorded yet.")); return; }
+    summary.textContent = ["Before", "After"].map((when) => {
+      const r = ratingsFor(when);
+      return r ? when + ": " + fmt(r.mean, 1) + " average, SD " + fmt(r.sd, 2) + " (" + r.n + ")" : when + ": none yet";
+    }).join(" · ");
+    state.feedback.forEach((f) => {
+      wrap.appendChild(listEntry("feedback", f.id, fmt(f.rating) + " / 5",
+        (f.when || "") + " · " + (f.who || "") + " · " + shortDate(f.date), norm(f.comment), "this response"));
+    });
+  }
+
+  // ---------- stock hand-over ----------
+  const inStock = () => state.items.filter((i) => i.destination === "Still with us" && qtyOf(i) > 0 && i.id);
+  function renderStock() {
+    const select = $("h-item");
+    const chosen = select.value;
+    clear(select);
+    const stock = inStock().sort(byDateAsc);
+    const placeholder = !state.loaded.items ? "Loading…" : stock.length ? "Choose one…" : "Nothing in stock";
+    select.appendChild(el("option", { value: "", text: placeholder }));
+    stock.forEach((i) => select.appendChild(el("option", {
+      value: i.id,
+      text: qtyOf(i) + "× " + (norm(i.itemType) || "item") + ", made " + shortDate(i.date) + (norm(i.madeBy) ? " by " + norm(i.madeBy) : ""),
+    })));
+    select.value = stock.some((i) => i.id === chosen) ? chosen : "";
+  }
+
+  // A full hand-over rewrites one record. A partial one adds a record for what left, then shrinks the original.
+  async function handOver(item, qty, changes) {
+    const items = state.db.collection("items");
+    const original = Object.assign({}, item);
+    delete original.id;
+    if (qty >= qtyOf(item)) {
+      const ref = items.doc(item.id);
+      await withRetry(() => ref.set(Object.assign({}, original, changes)));
+      return;
+    }
+    const moved = items.doc();
+    await withRetry(() => moved.set(Object.assign({}, original, changes, { quantity: qty, createdAt: Date.now() })));
+    try {
+      const rest = Object.assign({}, original, { quantity: qtyOf(item) - qty });
+      await withRetry(() => items.doc(item.id).set(rest));
+    } catch (e) {
+      await moved.delete().catch(() => {}); // don't count the same pieces twice
+      throw e;
+    }
   }
 
   // ---------- donors tab ----------
@@ -782,12 +905,18 @@
     if (col === "stakeholders") { keepFocus(renderStakeholders); return; }
     renderDashboard();
     if (col === "donations") renderDonors();
+    if (col === "items") renderStock();
+    if (col === "sessions") keepFocus(renderSessions);
+    if (col === "feedback") keepFocus(renderFeedback);
     renderSuggestions();
   }
   function renderAll() {
     renderDashboard();
     renderDonors();
     keepFocus(renderStakeholders);
+    renderSessions();
+    renderFeedback();
+    renderStock();
     renderSuggestions();
   }
 
@@ -820,7 +949,7 @@
     return "Couldn't " + verb + " just now. Check your connection and try again.";
   }
 
-  const FORMS = ["donation", "item", "stakeholder"];
+  const FORMS = ["donation", "item", "stakeholder", "session", "feedback", "handover"];
   function setFormsEnabled(enabled, message) {
     FORMS.forEach((f) => {
       $(f + "-form").querySelector("button[type=submit]").disabled = !enabled;
@@ -921,6 +1050,7 @@
     $("d-date").value = todayISO();
     $("i-date").value = todayISO();
     $("d-date").max = $("i-date").max = todayISO();
+    ["n-date", "f-date", "h-date"].forEach((id) => { $(id).value = todayISO(); $(id).max = todayISO(); });
     addFabricRow(false);
     $("add-fabric-row").addEventListener("click", () => addFabricRow(true));
     $("fabric-rows").addEventListener("input", updateFabricTotal);
@@ -1010,6 +1140,87 @@
       save(sForm, sStatus, "stakeholders", payload, "Added " + name + ".", () => sForm.reset());
     });
 
+    // Session
+    const nForm = $("session-form"), nStatus = $("session-status");
+    nForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      clearInvalid(nForm);
+      if (!readyToSave(nStatus)) return;
+      const date = $("n-date").value;
+      const problems = [];
+      if (!isValidISO(date)) problems.push({ field: $("n-date"), msg: "Enter the date." });
+      const read = (id, msg, whole, max) => {
+        const raw = $(id).value.trim(), v = Number(raw);
+        if (!raw || !(v >= 0) || v > max || (whole && !Number.isInteger(v))) problems.push({ field: $(id), msg });
+        return v;
+      };
+      const participants = read("n-participants", "Enter the number of participants (0 or more).", true, 1000);
+      const volunteers = read("n-volunteers", "Enter the number of volunteers (0 or more).", true, 1000);
+      const usedKg = read("n-used", "Enter the kg of fabric used (0 or more).", false, 10000);
+      if (reportInvalid(nStatus, problems)) return;
+      const payload = { date, participants, volunteers, usedKg: Math.round(usedKg * 100) / 100, notes: norm($("n-notes").value), createdAt: Date.now() };
+      save(nForm, nStatus, "sessions", payload, "Session logged.", () => { nForm.reset(); $("n-date").value = date; });
+    });
+
+    // Feedback
+    const fForm = $("feedback-form"), fStatus = $("feedback-status");
+    fForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      clearInvalid(fForm);
+      if (!readyToSave(fStatus)) return;
+      const date = $("f-date").value, when = $("f-when").value, who = $("f-who").value, rating = Number($("f-rating").value);
+      const problems = [];
+      if (!isValidISO(date)) problems.push({ field: $("f-date"), msg: "Enter the date." });
+      if (!when) problems.push({ field: $("f-when"), msg: "Choose before or after." });
+      if (!who) problems.push({ field: $("f-who"), msg: "Choose who answered." });
+      if (!rating) problems.push({ field: $("f-rating"), msg: "Choose a rating." });
+      if (reportInvalid(fStatus, problems)) return;
+      const payload = { date, when, who, rating, comment: norm($("f-comment").value), createdAt: Date.now() };
+      save(fForm, fStatus, "feedback", payload, "Saved. Thank you!", () => {
+        fForm.reset();
+        $("f-date").value = date;
+        $("f-when").value = when;            // several people are usually asked in one go
+      });
+    });
+
+    // Hand-over
+    const hForm = $("handover-form"), hStatus = $("handover-status"), hDest = $("h-dest"), hAmountField = $("h-amount-field");
+    hDest.addEventListener("change", () => {
+      hAmountField.hidden = hDest.value !== "Sold";
+      if (hAmountField.hidden) $("h-amount").value = "";
+    });
+    hForm.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      clearInvalid(hForm);
+      if (!readyToSave(hStatus)) return;
+      const item = inStock().find((i) => i.id === $("h-item").value);
+      const date = $("h-date").value, qty = Number($("h-qty").value), destination = hDest.value;
+      const amount = parseFloat($("h-amount").value);
+      const problems = [];
+      if (!item) problems.push({ field: $("h-item"), msg: "Choose an item in stock." });
+      if (!isValidISO(date) || (item && date < item.date)) problems.push({ field: $("h-date"), msg: "Enter a date on or after the day it was made." });
+      if (!Number.isInteger(qty) || qty < 1 || (item && qty > qtyOf(item))) problems.push({ field: $("h-qty"), msg: "Enter a whole number, no more than you have in stock." });
+      if (!destination) problems.push({ field: hDest, msg: "Choose where it went." });
+      if (destination === "Sold" && !(amount > 0)) problems.push({ field: $("h-amount"), msg: "Enter the sale amount." });
+      if (reportInvalid(hStatus, problems)) return;
+      const changes = { destination, handedOn: date };
+      if (destination === "Sold") changes.saleAmount = Math.round(amount * 100) / 100;
+      const btn = hForm.querySelector("button[type=submit]");
+      btn.disabled = true;
+      setStatus(hStatus, "Saving…");
+      try {
+        await handOver(item, qty, changes);
+        setStatus(hStatus, "Recorded.", "ok", true);
+        hForm.reset();
+        $("h-date").value = date;
+        hAmountField.hidden = true;
+      } catch (e) {
+        setStatus(hStatus, writeErrorText(e, "save"), "err");
+      } finally {
+        if (canWrite()) btn.disabled = false;
+      }
+    });
+
     $("donor-search").addEventListener("input", renderDonors);
     $("activity-more").addEventListener("click", () => {
       state.showAllActivity = !state.showAllActivity;
@@ -1076,6 +1287,8 @@
       subscribe("donations", db.collection("donations").orderBy("date", "desc").limit(1000));
       subscribe("items", db.collection("items").orderBy("date", "desc").limit(1000));
       subscribe("stakeholders", db.collection("stakeholders").orderBy("createdAt", "asc").limit(200));
+      subscribe("sessions", db.collection("sessions").orderBy("date", "desc").limit(200));
+      subscribe("feedback", db.collection("feedback").orderBy("date", "desc").limit(1000));
     } catch (e) {
       COLLECTIONS.forEach((c) => { state.loaded[c] = true; state.failed[c] = true; });
       updateSync();
