@@ -27,6 +27,7 @@ Residents drop off old fabric, a volunteer sewing group turns it into tote bags,
 |---|---|
 | `index.html` | Page structure and markup for all seven tabs |
 | `style.css` | Styling — a "stitched ledger" visual concept (dashed stitch borders on stat tiles, craft-paper tones, light/dark theme support) |
+| `animations.css`, `animations.js` | Playful motion layered on top: a needle sews the header hem, stat tiles stitch their borders on, numbers count up, charts grow, a pill slides between tabs, and saved forms burst with sewing buttons. Switched off for anyone who prefers reduced motion |
 | `app.js` | All application logic: tab switching, form handling, SVG chart rendering, CSV export, demo mode, and live data sync |
 
 ## How it works
