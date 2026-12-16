@@ -134,7 +134,9 @@ button { font: inherit; }
 .sync[data-state="live"] .sync-dot { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent); }
 .sync[data-state="offline"] .sync-dot,
 .sync[data-state="error"] .sync-dot { background: var(--danger); }
-.sync[data-state="slow"] .sync-dot { background: var(--gold); }
+.sync[data-state="slow"] .sync-dot,
+.sync[data-state="demo"] .sync-dot { background: var(--gold); }
+.sync[data-state="local"] .sync-dot { background: var(--accent); }
 
 .btn-ghost {
   font-size: .88rem;

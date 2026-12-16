@@ -51,7 +51,7 @@
       <button type="button" class="btn-ghost" id="demo-toggle" aria-pressed="false"><span aria-hidden="true">&#9654;</span> Demo mode</button>
     </div>
   </div>
-  <p class="demo-banner" id="demo-banner" hidden>Demo mode: the numbers below are simulated for a walkthrough and are not saved anywhere.</p>
+  <p class="demo-banner" id="demo-banner" hidden>Demo mode: every tab is showing sample data in a temporary copy, with new activity every few seconds. Try any form; nothing is saved, and your real records come back when you stop the demo.</p>
 
   <main class="content">
 
@@ -90,7 +90,7 @@
           <span class="stat-label">Sustainability index
             <button type="button" class="info" aria-label="How the sustainability index is scored" aria-describedby="tip-index">i</button>
           </span>
-          <span class="tip" id="tip-index" role="tooltip">Scored out of 100 for this calendar month: 40 points for kg collected, 30 for items made, and 15 each for participants and volunteers at the month's best-attended session. The first month with a session aims for 20&nbsp;kg, 24 items and 12 of each; later months 15&nbsp;kg, 18 items and 8 of each. Weight and attendance targets come from the Project Plan; item targets apply its output ratio of 30 items per 25&nbsp;kg. Demo mode never counts.</span>
+          <span class="tip" id="tip-index" role="tooltip">Scored out of 100 for this calendar month: 40 points for kg collected, 30 for items made, and 15 each for participants and volunteers at the month's best-attended session. The first month with a session aims for 20&nbsp;kg, 24 items and 12 of each; later months 15&nbsp;kg, 18 items and 8 of each. Weight and attendance targets come from the Project Plan; item targets apply its output ratio of 30 items per 25&nbsp;kg. In demo mode it scores the sample data.</span>
           <span class="stat-value" id="stat-index">&mdash;</span>
           <div class="meter" aria-hidden="true"><span id="index-fill"></span></div>
           <span class="stat-unit">out of 100, this month</span>
@@ -451,6 +451,8 @@
   </div>
 </template>
 
+<script src="db.js"></script>
+<script src="demo-data.js"></script>
 <script src="app.js"></script>
 <script src="animations.js"></script>
 </body>

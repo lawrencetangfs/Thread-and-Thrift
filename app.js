@@ -14,6 +14,15 @@
   const ACTIVITY_PREVIEW = 12;
   const ACTIVITY_MAX = 200;
   const LOAD_TIMEOUT_MS = 10000;
+  const DEMO_TICK_MS = 2600;
+  const OFFLINE_KEY = "thread-and-thrift-ledger";
+  const QUERIES = [            // [collection, order field, direction, limit]
+    ["donations", "date", "desc", 1000],
+    ["items", "date", "desc", 1000],
+    ["stakeholders", "createdAt", "asc", 200],
+    ["sessions", "date", "desc", 200],
+    ["feedback", "date", "desc", 1000],
+  ];
   const NOUN = { donations: "drop-offs", items: "finished items", stakeholders: "stakeholders", sessions: "sessions", feedback: "feedback" };
 
   const state = {
@@ -26,11 +35,15 @@
     confirmed: {},           // a non-cached snapshot has arrived
     slow:      {},
     failed:    {},
-    db: null,
+    db: null,                // the database the page is showing: live, offline or demo
+    mode: null,              // "live" | "local" | "demo"
+    base: null,              // { db, mode } to return to when a demo ends
     dbResolved: false,
-    readOnly: false,
+    readOnly: false,         // view-only access to the live database
     downloads: null,
-    demo: null,              // { kg, items, blocks:Set, dates:Set, activity:[] } while running
+    gen: 0,                  // bumps on every switch, so late snapshots from the old database are ignored
+    unsubs: [],
+    timers: [],
     showAllActivity: false,
   };
 
@@ -190,10 +203,15 @@
     const pill = $("sync"), text = $("sync-text");
     let s, t;
     if (!state.dbResolved) { s = "connecting"; t = "Connecting…"; }
-    else if (!state.db) { s = "offline"; t = "Preview only: entries can't be saved here"; }
+    else if (!state.db) { s = "offline"; t = "Saving isn't available here"; }
+    else if (state.mode === "demo") { s = "demo"; t = "Demo · sample data, nothing is saved"; }
     else if (COLLECTIONS.some((c) => state.failed[c])) { s = "error"; t = "Some data couldn't load"; }
     else if (COLLECTIONS.some((c) => state.slow[c])) { s = "slow"; t = "Still connecting; figures may be out of date"; }
     else if (COLLECTIONS.some((c) => !state.loaded[c])) { s = "connecting"; t = "Loading…"; }
+    else if (state.mode === "local") {
+      s = "local";
+      t = state.db.persistent ? "Offline · saved on this device only" : "Offline · lost when this page closes";
+    }
     else if (state.readOnly) { s = "live"; t = "Live · view only"; }
     else { s = "live"; t = "Live · saved for everyone"; }
     pill.dataset.state = s;
@@ -248,12 +266,13 @@
       toast("Records are still loading. Try again in a moment.");
       return;
     }
+    const name = (what) => "thread-and-thrift-" + (state.mode === "demo" ? "demo-" : "") + what + "-" + todayISO() + ".csv";
     const jobs = {
-      donations: () => ({ data: donationsCSV(), filename: "thread-and-thrift-dropoffs-" + todayISO() + ".csv" }),
-      items:     () => ({ data: itemsCSV(),     filename: "thread-and-thrift-items-" + todayISO() + ".csv" }),
-      sales:     () => ({ data: salesCSV(),     filename: "thread-and-thrift-sales-" + todayISO() + ".csv" }),
-      sessions:  () => ({ data: sessionsCSV(),  filename: "thread-and-thrift-sessions-" + todayISO() + ".csv" }),
-      feedback:  () => ({ data: feedbackCSV(),  filename: "thread-and-thrift-feedback-" + todayISO() + ".csv" }),
+      donations: () => ({ data: donationsCSV(), filename: name("dropoffs") }),
+      items:     () => ({ data: itemsCSV(),     filename: name("items") }),
+      sales:     () => ({ data: salesCSV(),     filename: name("sales") }),
+      sessions:  () => ({ data: sessionsCSV(),  filename: name("sessions") }),
+      feedback:  () => ({ data: feedbackCSV(),  filename: name("feedback") }),
     };
     if (!jobs[kind]) return;
     const job = jobs[kind]();
@@ -303,47 +322,33 @@
     }));
   }
 
-  // ---------- demo mode (visual only; never writes to the shared database) ----------
+  // ---------- demo mode: every tab runs on a temporary copy filled with sample data ----------
+  // Real records are never read or written while it runs; stopping reconnects to them.
   function initDemo() {
     const toggle = $("demo-toggle");
     const banner = $("demo-banner");
     let timer = null;
 
-    function tick() {
-      if (!state.demo) return;
-      if (Math.random() < 0.5) {
-        const kg = Math.round((0.5 + Math.random() * 2.5) * 10) / 10;
-        const block = "Block " + (6 + Math.floor(Math.random() * 3));
-        state.demo.kg += kg;
-        state.demo.blocks.add(block);
-        state.demo.dates.add(todayISO());
-        state.demo.activity.unshift(kg.toFixed(1) + " kg · " + block + " (simulated)");
-      } else {
-        const n = 1 + Math.floor(Math.random() * 3);
-        const type = ["Tote bag", "Cleaning rag", "Cushion cover"][Math.floor(Math.random() * 3)];
-        state.demo.items += n;
-        state.demo.dates.add(todayISO());
-        state.demo.activity.unshift(n + "× " + type + " (simulated)");
-      }
-      state.demo.activity = state.demo.activity.slice(0, 6);
-      renderDashboard();
-    }
-
     toggle.addEventListener("click", () => {
-      const starting = !state.demo;
+      const starting = state.mode !== "demo";
       clearInterval(timer);
-      state.demo = starting ? { kg: 0, items: 0, blocks: new Set(), dates: new Set(), activity: [] } : null;
+      timer = null;
+      if (starting) {
+        if (!window.LedgerDB || !window.LedgerDemo) { toast("Demo mode couldn't start on this page.", "err"); return; }
+        const db = window.LedgerDB.memory(window.LedgerDemo.seed(todayISO()));
+        const sim = window.LedgerDemo.simulator(db);
+        connect(db, "demo");
+        goTab("dashboard");
+        timer = setInterval(() => {
+          if (state.mode === "demo" && state.db === db) Promise.resolve(sim.step(state)).catch(() => {});
+        }, DEMO_TICK_MS);
+      } else {
+        connect(state.base ? state.base.db : null, state.base ? state.base.mode : null);
+      }
       banner.hidden = !starting;
       toggle.setAttribute("aria-pressed", String(starting));
       toggle.lastChild.textContent = starting ? " Stop demo" : " Demo mode";
       toggle.firstChild.textContent = starting ? "■" : "▶";
-      if (starting) {
-        goTab("dashboard");
-        tick();
-        timer = setInterval(tick, 1600);
-      } else {
-        renderDashboard();
-      }
     });
   }
 
@@ -365,23 +370,18 @@
 
   // ---------- stats ----------
   function renderStats() {
-    const ready = (state.loaded.donations && state.loaded.items) || state.demo;
+    const ready = state.loaded.donations && state.loaded.items;
     const ids = ["stat-kg", "stat-items", "stat-blocks", "stat-sessions", "stat-co2", "stat-index"];
     if (!ready) {
       ids.forEach((id) => { $(id).textContent = "—"; });
       $("index-fill").style.width = "0";
       return;
     }
-    const demo = state.demo;
-    const kg = state.donations.reduce((s, d) => s + kgOf(d), 0) + (demo ? demo.kg : 0);
-    const items = state.items.reduce((s, i) => s + qtyOf(i), 0) + (demo ? demo.items : 0);
+    const kg = state.donations.reduce((s, d) => s + kgOf(d), 0);
+    const items = state.items.reduce((s, i) => s + qtyOf(i), 0);
     const blocks = new Set(state.donations.map((d) => norm(d.block).toLowerCase()).filter(Boolean));
     const dates = new Set();
     state.sessions.forEach((s) => s.date && dates.add(s.date));
-    if (demo) {
-      demo.blocks.forEach((b) => blocks.add(b.toLowerCase()));
-      demo.dates.forEach((d) => dates.add(d));
-    }
 
     $("stat-kg").textContent = fmt(kg, 1);
     $("stat-items").textContent = fmt(items);
@@ -492,17 +492,13 @@
   function renderTrend() {
     const wrap = $("trend-chart"), note = $("trend-note");
     note.textContent = "";
-    if (!state.demo && gate(wrap, ["donations"])) { unsetChart(wrap); return; }
+    if (gate(wrap, ["donations"])) { unsetChart(wrap); return; }
 
     const byMonth = new Map();
     state.donations.forEach((d) => {
       const k = monthKey(d.date);
       if (k) byMonth.set(k, (byMonth.get(k) || 0) + kgOf(d));
     });
-    if (state.demo && state.demo.kg) {
-      const k = currentMonthKey();
-      byMonth.set(k, (byMonth.get(k) || 0) + state.demo.kg);
-    }
     if (byMonth.size === 0) {
       unsetChart(wrap);
       clear(wrap);
@@ -534,7 +530,7 @@
     if (!rows.length) { wrap.appendChild(emptyNote(emptyText)); return; }
     const max = Math.max(1, ...rows.map((r) => r.count));
     rows.forEach((r) => {
-      const fill = el("div", { class: r.demo ? "bar-fill demo" : "bar-fill" });
+      const fill = el("div", { class: "bar-fill" });
       fill.style.width = (r.count > 0 ? Math.max(3, (r.count / max) * 100) : 0) + "%";
       wrap.appendChild(el("div", { class: "bar-row" }, [
         el("span", { class: "bar-label", text: r.label, title: r.label }),
@@ -546,14 +542,13 @@
 
   function renderBreakdown() {
     const wrap = $("items-breakdown");
-    if (!state.demo && gate(wrap, ["items"])) return;
+    if (gate(wrap, ["items"])) return;
     const byType = new Map();
     state.items.forEach((i) => {
       const t = norm(i.itemType) || "Other";
       byType.set(t, (byType.get(t) || 0) + qtyOf(i));
     });
     const rows = Array.from(byType, ([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
-    if (state.demo && state.demo.items) rows.push({ label: "Demo items", count: state.demo.items, demo: true });
     renderBars(wrap, rows, "No finished items logged yet. They'll show up here once a session's done.");
   }
 
@@ -650,7 +645,7 @@
   function renderActivity() {
     const wrap = $("activity-log"), more = $("activity-more");
     more.hidden = true;
-    if (!state.demo && gate(wrap, ["donations", "items"])) return;
+    if (gate(wrap, ["donations", "items"])) return;
 
     const entries = [];
     if (state.loaded.donations) state.donations.forEach((d) => {
@@ -674,14 +669,7 @@
     entries.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt);
 
     clear(wrap);
-    const demoRows = state.demo ? state.demo.activity : [];
-    demoRows.forEach((text) => wrap.appendChild(el("div", { class: "activity-row" }, [
-      el("span", { class: "activity-date", text: "now" }),
-      el("span", { class: "kind demo", text: "Demo" }),
-      el("span", { class: "activity-text", text }),
-    ])));
-
-    if (!entries.length && !demoRows.length) {
+    if (!entries.length) {
       wrap.appendChild(emptyNote("Nothing logged yet. Activity appears here as soon as the first drop-off or item is logged."));
       return;
     }
@@ -921,7 +909,8 @@
   }
 
   // ---------- writes ----------
-  const canWrite = () => !!state.db && !state.readOnly;
+  const viewOnly = () => state.readOnly && state.mode === "live";
+  const canWrite = () => !!state.db && !viewOnly();
 
   async function withRetry(fn) {
     try {
@@ -937,10 +926,11 @@
 
   function writeErrorText(e, verb) {
     const code = e && e.code;
-    if (code === "invalid_argument") {
+    if (code === "invalid_argument" && state.mode === "live") {
       setReadOnly();
       return "You have view-only access to this page, so you can't " + verb + " entries. Ask the page owner for Contributor access.";
     }
+    if (code === "quota_exceeded" && state.mode === "local") return "This browser's storage is full, so this couldn't be saved. Export the data as CSV, then clear old records.";
     if (code === "quota_exceeded") return "The ledger's storage is full, so this couldn't be saved. Export the data, then ask the page owner to clear old records.";
     if (code === "resource_exhausted") return "Too many changes at once. Wait a few seconds and try again.";
     if (code === "revoked" || code === "not_granted" || code === "capability_disabled" || code === "capability_removed") {
@@ -959,7 +949,7 @@
   function setReadOnly() {
     if (state.readOnly) return;
     state.readOnly = true;
-    setFormsEnabled(false, "You have view-only access to this page, so new entries can't be saved here.");
+    if (state.mode === "live") setFormsEnabled(false, "You have view-only access to this page, so new entries can't be saved here.");
     updateSync();
     refreshLists();
   }
@@ -986,8 +976,8 @@
   // Guards a submit; returns false (with a message) when saving isn't possible right now.
   function readyToSave(statusNode) {
     if (!state.dbResolved) { setStatus(statusNode, "Still connecting to the ledger. Try again in a moment.", "err"); return false; }
-    if (!state.db) { setStatus(statusNode, "Saving isn't available in this preview.", "err"); return false; }
-    if (state.readOnly) { setStatus(statusNode, "You have view-only access, so entries can't be saved.", "err"); return false; }
+    if (!state.db) { setStatus(statusNode, "Saving isn't available here.", "err"); return false; }
+    if (viewOnly()) { setStatus(statusNode, "You have view-only access, so entries can't be saved.", "err"); return false; }
     return true;
   }
 
@@ -1235,11 +1225,15 @@
 
   // ---------- live data ----------
   function subscribe(col, query) {
+    const gen = state.gen;
+    const current = () => gen === state.gen;
     const timer = setTimeout(() => {
-      if (!state.confirmed[col]) { state.slow[col] = true; renderFor(col); updateSync(); }
+      if (current() && !state.confirmed[col]) { state.slow[col] = true; renderFor(col); updateSync(); }
     }, LOAD_TIMEOUT_MS);
-    query.onSnapshot(
+    state.timers.push(timer);
+    const unsub = query.onSnapshot(
       (snap) => {
+        if (!current()) return;
         state[col] = snap.docs.map((d) => Object.assign({}, d.data(), { id: d.id }));
         state.loaded[col] = true;
         if (!(snap.metadata && snap.metadata.fromCache)) {
@@ -1251,6 +1245,7 @@
         updateSync();
       },
       () => {
+        if (!current()) return;
         clearTimeout(timer);
         state.loaded[col] = true;
         state.slow[col] = false;
@@ -1259,6 +1254,49 @@
         updateSync();
       }
     );
+    if (typeof unsub === "function") state.unsubs.push(unsub);
+  }
+
+  // Point every tab at one database: the live one, the offline one, or a demo copy.
+  function connect(db, mode) {
+    state.gen += 1;
+    state.unsubs.forEach((u) => { try { u(); } catch (e) { /* already closed */ } });
+    state.unsubs = [];
+    state.timers.forEach(clearTimeout);
+    state.timers = [];
+    state.db = db || null;
+    state.mode = db ? mode : null;
+    state.showAllActivity = false;
+    armed.key = null;
+    COLLECTIONS.forEach((c) => {
+      state[c] = [];
+      state.loaded[c] = state.confirmed[c] = state.slow[c] = state.failed[c] = false;
+    });
+    FORMS.forEach((f) => setStatus($(f + "-status"), ""));
+
+    if (!state.db) {
+      if (state.dbResolved) {
+        COLLECTIONS.forEach((c) => { state.loaded[c] = true; });
+        setFormsEnabled(false, "Saving isn't available here.");
+      } else {
+        setFormsEnabled(false);
+        FORMS.forEach((f) => setStatus($(f + "-status"), "Connecting to the ledger…"));
+      }
+      updateSync();
+      renderAll();
+      return;
+    }
+    if (canWrite()) setFormsEnabled(true);
+    else setFormsEnabled(false, "You have view-only access to this page, so new entries can't be saved here.");
+    updateSync();
+    renderAll();
+    try {
+      QUERIES.forEach(([col, field, dir, limit]) => subscribe(col, state.db.collection(col).orderBy(field, dir).limit(limit)));
+    } catch (e) {
+      COLLECTIONS.forEach((c) => { state.loaded[c] = true; state.failed[c] = true; });
+      updateSync();
+      renderAll();
+    }
   }
 
   async function initDb() {
@@ -1270,30 +1308,11 @@
     let db = null;
     try { db = use ? await use("db") : null; } catch (e) { db = null; }
     state.dbResolved = true;
-    state.db = db || null;
-
-    if (!state.db) {
-      COLLECTIONS.forEach((c) => { state.loaded[c] = true; });
-      setFormsEnabled(false, "Live data isn't available in this preview, so entries can't be saved here.");
-      updateSync();
-      renderAll();
-      return;
-    }
-
-    FORMS.forEach((f) => setStatus($(f + "-status"), ""));
-    setFormsEnabled(true);
-    updateSync();
-    try {
-      subscribe("donations", db.collection("donations").orderBy("date", "desc").limit(1000));
-      subscribe("items", db.collection("items").orderBy("date", "desc").limit(1000));
-      subscribe("stakeholders", db.collection("stakeholders").orderBy("createdAt", "asc").limit(200));
-      subscribe("sessions", db.collection("sessions").orderBy("date", "desc").limit(200));
-      subscribe("feedback", db.collection("feedback").orderBy("date", "desc").limit(1000));
-    } catch (e) {
-      COLLECTIONS.forEach((c) => { state.loaded[c] = true; state.failed[c] = true; });
-      updateSync();
-      renderAll();
-    }
+    // Without the live database (opened from a file, or hosted elsewhere), keep the ledger in this browser.
+    if (db) state.base = { db, mode: "live" };
+    else if (window.LedgerDB) state.base = { db: window.LedgerDB.local(OFFLINE_KEY), mode: "local" };
+    else state.base = { db: null, mode: null };
+    if (state.mode !== "demo") connect(state.base.db, state.base.mode);   // a demo already running keeps going
   }
 
   // ---------- start ----------
