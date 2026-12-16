@@ -1,46 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Thread & Thrift Ledger</title>
+<meta name="claude:search" content="A tracking dashboard and logbook for a community textile upcycling programme. Volunteers log fabric drop-offs and finished items such as tote bags and cleaning rags, and the page charts kilograms collected, items made, weekly sales and estimated CO2 saved. It includes donor and stakeholder directories and CSV export, styled like a stitched ledger with dashed-border stat tiles in warm paper tones.">
+<meta name="theme-color" content="#2F4858">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-<div class="page">
+<header class="band">
+  <div class="wrap band-inner">
+    <p class="eyebrow">Desa Mentari &middot; Block 6</p>
+    <h1>Thread &amp; Thrift Ledger</h1>
+    <p class="tagline">Tracking fabric saved from the bin, one drop-off and one stitch at a time.</p>
+  </div>
+</header>
 
-  <header class="band">
-    <div class="band-inner">
-      <p class="eyebrow">Desa Mentari &middot; Block 6</p>
-      <h1>Thread &amp; Thrift Ledger</h1>
-      <p class="tagline">Tracking fabric saved from the bin, one drop-off and one stitch at a time.</p>
-    </div>
-  </header>
+<div class="wrap">
 
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button class="tab" data-tab="dashboard" role="tab" aria-selected="true">Dashboard</button>
-    <button class="tab" data-tab="log-donation" role="tab" aria-selected="false">Log a Drop-off</button>
-    <button class="tab" data-tab="log-item" role="tab" aria-selected="false">Log a Finished Item</button>
-    <button class="tab" data-tab="donors" role="tab" aria-selected="false">Donors &amp; Participants</button>
-    <button class="tab" data-tab="stakeholders" role="tab" aria-selected="false">Stakeholders</button>
+    <button class="tab" id="tab-dashboard" data-tab="dashboard" role="tab" aria-controls="dashboard" aria-selected="true">Dashboard</button>
+    <button class="tab" id="tab-log-donation" data-tab="log-donation" role="tab" aria-controls="log-donation" aria-selected="false" tabindex="-1">Log a drop-off</button>
+    <button class="tab" id="tab-log-item" data-tab="log-item" role="tab" aria-controls="log-item" aria-selected="false" tabindex="-1">Log a finished item</button>
+    <button class="tab" id="tab-donors" data-tab="donors" role="tab" aria-controls="donors" aria-selected="false" tabindex="-1">Donors &amp; participants</button>
+    <button class="tab" id="tab-stakeholders" data-tab="stakeholders" role="tab" aria-controls="stakeholders" aria-selected="false" tabindex="-1">Stakeholders</button>
   </nav>
 
   <div class="toolbar">
-    <div class="export-wrap">
-      <button class="btn-ghost" id="export-toggle" aria-haspopup="true" aria-expanded="false">Export CSV &#9662;</button>
-      <div class="export-menu" id="export-menu" hidden>
-        <button data-export="donations">Drop-offs CSV</button>
-        <button data-export="items">Finished items CSV</button>
-        <button data-export="sales">Sales CSV</button>
+    <span class="sync" id="sync" data-state="connecting"><span class="sync-dot" aria-hidden="true"></span><span id="sync-text">Connecting&hellip;</span></span>
+    <div class="toolbar-actions">
+      <div class="export-wrap">
+        <button type="button" class="btn-ghost" id="export-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu">Export CSV <span aria-hidden="true">&#9662;</span></button>
+        <div class="export-menu" id="export-menu" hidden>
+          <button type="button" data-export="donations">Drop-offs</button>
+          <button type="button" data-export="items">Finished items</button>
+          <button type="button" data-export="sales">Sales</button>
+        </div>
       </div>
+      <button type="button" class="btn-ghost" id="demo-toggle" aria-pressed="false"><span aria-hidden="true">&#9654;</span> Demo mode</button>
     </div>
-    <button class="btn-ghost" id="demo-toggle">&#9654; Demo mode</button>
   </div>
-  <p class="demo-banner" id="demo-banner" hidden>DEMO MODE &mdash; numbers below are simulated for a walkthrough and are not saved anywhere.</p>
+  <p class="demo-banner" id="demo-banner" hidden>Demo mode: the numbers below are simulated for a walkthrough and are not saved anywhere.</p>
 
   <main class="content">
 
     <!-- DASHBOARD -->
-    <section id="dashboard" class="view" data-view>
-      <div class="stat-row" id="stat-row">
+    <section id="dashboard" class="view" role="tabpanel" aria-labelledby="tab-dashboard" data-view>
+      <div class="stat-row">
         <div class="stat-tile">
           <span class="stat-label">Fabric diverted</span>
           <span class="stat-value" id="stat-kg">&mdash;</span>
@@ -59,20 +71,23 @@
         <div class="stat-tile">
           <span class="stat-label">Sessions run</span>
           <span class="stat-value" id="stat-sessions">&mdash;</span>
-          <span class="stat-unit">drop-off dates logged</span>
+          <span class="stat-unit">days with logged activity</span>
         </div>
         <div class="stat-tile">
           <span class="stat-label">CO&#8322; saved
-            <span class="info-dot" tabindex="0" title="Estimated at 3.2 kg CO2e avoided per kg of textile diverted from landfill and reused. This is a conservative estimate: published studies range from about 3 to 25 kg CO2e per kg (Moazzem et al., 2020, Resources, Conservation and Recycling; INTEXTER/UPC, 2022). Treat this as illustrative, not an audited figure.">i</span>
+            <button type="button" class="info" aria-label="How CO2 saved is estimated" aria-describedby="tip-co2">i</button>
           </span>
+          <span class="tip" id="tip-co2" role="tooltip">Estimated at 3.2&nbsp;kg CO&#8322;e avoided per kg of textile diverted from landfill and reused. This is a conservative figure: published studies range from about 3 to 25&nbsp;kg CO&#8322;e per kg (Moazzem et al., 2020, <i>Resources, Conservation and Recycling</i>; INTEXTER/UPC, 2022). Treat it as illustrative, not audited.</span>
           <span class="stat-value" id="stat-co2">&mdash;</span>
           <span class="stat-unit">kg CO&#8322;e, estimated</span>
         </div>
         <div class="stat-tile">
           <span class="stat-label">Sustainability index
-            <span class="info-dot" tabindex="0" title="Out of 100 for this calendar month: 40 points for kg collected vs. a 30kg/month baseline target, 30 points for items made vs. a 12/month target, and 30 points for distinct donors vs. a 12/month target. Targets are the ones in the group's own Project Plan success indicators.">i</span>
+            <button type="button" class="info" aria-label="How the sustainability index is scored" aria-describedby="tip-index">i</button>
           </span>
+          <span class="tip" id="tip-index" role="tooltip">Scored out of 100 for this calendar month: 40 points for kg collected against a 30&nbsp;kg target, 30 points for items made against a target of 12, and 30 points for distinct donors against a target of 12. Targets come from the group's Project Plan success indicators. Demo mode never counts.</span>
           <span class="stat-value" id="stat-index">&mdash;</span>
+          <div class="meter" aria-hidden="true"><span id="index-fill"></span></div>
           <span class="stat-unit">out of 100, this month</span>
         </div>
       </div>
@@ -80,52 +95,64 @@
       <div class="grid-3">
         <div class="panel">
           <h2>Fabric collected by month</h2>
-          <div id="trend-chart" class="chart-wrap" aria-live="polite"></div>
+          <div id="trend-chart" class="chart-wrap"></div>
+          <p class="chart-note" id="trend-note"></p>
         </div>
         <div class="panel">
           <h2>What we've made</h2>
-          <div id="items-breakdown" class="breakdown-wrap" aria-live="polite"></div>
+          <div id="items-breakdown" class="bars"></div>
         </div>
         <div class="panel">
           <h2>Sales by week</h2>
-          <div id="sales-chart" class="chart-wrap" aria-live="polite"></div>
+          <div id="sales-chart" class="chart-wrap"></div>
+          <p class="chart-note" id="sales-note"></p>
         </div>
       </div>
 
-      <div class="panel">
-        <h2>Recent activity</h2>
-        <div id="activity-log" class="activity-wrap" aria-live="polite"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Recent activity</h2>
+          <div id="activity-log" class="activity-wrap"></div>
+          <button type="button" class="btn-link" id="activity-more" hidden></button>
+        </div>
+        <div class="panel">
+          <h2>Where items went</h2>
+          <div id="dest-breakdown" class="bars"></div>
+        </div>
       </div>
     </section>
 
     <!-- LOG DONATION -->
-    <section id="log-donation" class="view" data-view hidden>
+    <section id="log-donation" class="view" role="tabpanel" aria-labelledby="tab-log-donation" data-view hidden>
       <div class="panel form-panel">
-        <h2>Log a Fabric Drop-off</h2>
+        <h2>Log a fabric drop-off</h2>
         <p class="form-hint">For data stewards logging what residents bring in. Add a row for each fabric type in this drop-off.</p>
-        <form id="donation-form" novalidate>
+        <form id="donation-form" novalidate autocomplete="off">
           <div class="field">
             <label for="d-date">Date</label>
             <input type="date" id="d-date" required>
           </div>
           <div class="field">
-            <label for="d-block">Block</label>
-            <input type="text" id="d-block" placeholder="e.g. Block 6">
+            <label for="d-block">Block <span class="optional">(optional)</span></label>
+            <input type="text" id="d-block" list="blocks-list" placeholder="e.g. Block 6" maxlength="40">
           </div>
           <div class="field field-wide">
             <label for="d-donor">Donor name <span class="optional">(optional)</span></label>
-            <input type="text" id="d-donor" placeholder="e.g. Mrs. Lim">
+            <input type="text" id="d-donor" list="donors-list" placeholder="e.g. Mrs. Lim" maxlength="80">
           </div>
 
-          <div class="field field-wide">
-            <label>Fabric types &amp; weight</label>
+          <fieldset class="field field-wide">
+            <legend>Fabric types &amp; weight</legend>
             <div id="fabric-rows" class="fabric-rows"></div>
-            <button type="button" class="btn-ghost btn-add-row" id="add-fabric-row">+ Add another fabric type</button>
-          </div>
+            <div class="fabric-foot">
+              <button type="button" class="btn-ghost" id="add-fabric-row">+ Add another fabric type</button>
+              <span class="fabric-total" id="fabric-total" aria-live="polite"></span>
+            </div>
+          </fieldset>
 
           <div class="field field-wide">
             <label for="d-notes">Notes <span class="optional">(optional)</span></label>
-            <textarea id="d-notes" rows="2" placeholder="Condition, anything worth noting"></textarea>
+            <textarea id="d-notes" rows="2" placeholder="Condition, anything worth noting" maxlength="500"></textarea>
           </div>
           <button type="submit" class="btn-primary">Log drop-off</button>
           <p class="form-status" id="donation-status" role="status"></p>
@@ -134,11 +161,11 @@
     </section>
 
     <!-- LOG ITEM -->
-    <section id="log-item" class="view" data-view hidden>
+    <section id="log-item" class="view" role="tabpanel" aria-labelledby="tab-log-item" data-view hidden>
       <div class="panel form-panel">
-        <h2>Log a Finished Item</h2>
+        <h2>Log a finished item</h2>
         <p class="form-hint">Record what came out of a sewing session.</p>
-        <form id="item-form" novalidate>
+        <form id="item-form" novalidate autocomplete="off">
           <div class="field">
             <label for="i-date">Date</label>
             <input type="date" id="i-date" required>
@@ -156,7 +183,7 @@
           </div>
           <div class="field">
             <label for="i-qty">Quantity</label>
-            <input type="number" id="i-qty" min="1" step="1" placeholder="e.g. 4" required>
+            <input type="number" id="i-qty" min="1" max="10000" step="1" inputmode="numeric" placeholder="e.g. 4" required>
           </div>
           <div class="field">
             <label for="i-dest">Where it went</label>
@@ -171,11 +198,11 @@
           </div>
           <div class="field" id="i-amount-field" hidden>
             <label for="i-amount">Sale amount (RM)</label>
-            <input type="number" id="i-amount" min="0" step="0.5" placeholder="e.g. 12">
+            <input type="number" id="i-amount" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 12">
           </div>
           <div class="field field-wide">
             <label for="i-maker">Made by <span class="optional">(optional)</span></label>
-            <input type="text" id="i-maker" placeholder="e.g. Pak Karim's sewing group">
+            <input type="text" id="i-maker" list="makers-list" placeholder="e.g. Pak Karim's sewing group" maxlength="80">
           </div>
           <button type="submit" class="btn-primary">Log item</button>
           <p class="form-status" id="item-status" role="status"></p>
@@ -184,65 +211,77 @@
     </section>
 
     <!-- DONORS & PARTICIPANTS -->
-    <section id="donors" class="view" data-view hidden>
+    <section id="donors" class="view" role="tabpanel" aria-labelledby="tab-donors" data-view hidden>
       <div class="panel">
-        <h2>Donors &amp; Participants</h2>
-        <p class="form-hint">Who's dropped off fabric so far, built automatically from drop-off records.</p>
-        <input type="text" id="donor-search" class="search-input" placeholder="Search by name or block&hellip;">
-        <div id="donor-list" class="donor-list" aria-live="polite"></div>
+        <h2>Donors &amp; participants</h2>
+        <p class="form-hint">Everyone who has dropped off fabric so far, built automatically from drop-off records.</p>
+        <div class="list-head">
+          <label class="sr-only" for="donor-search">Search donors</label>
+          <input type="search" id="donor-search" class="search-input" placeholder="Search by name or block&hellip;" autocomplete="off">
+          <span class="list-summary" id="donor-summary" aria-live="polite"></span>
+        </div>
+        <div id="donor-list" class="row-list"></div>
       </div>
     </section>
 
     <!-- STAKEHOLDERS -->
-    <section id="stakeholders" class="view" data-view hidden>
-      <div class="panel form-panel">
-        <h2>Add a Stakeholder</h2>
-        <p class="form-hint">Community leaders, management contacts, shop partners &mdash; anyone coordinating the programme.</p>
-        <form id="stakeholder-form" novalidate>
-          <div class="field">
-            <label for="s-name">Name</label>
-            <input type="text" id="s-name" required>
-          </div>
-          <div class="field">
-            <label for="s-role">Role</label>
-            <select id="s-role" required>
-              <option value="">Choose one&hellip;</option>
-              <option>Community Leader</option>
-              <option>Building Management</option>
-              <option>Shop Partner</option>
-              <option>Volunteer Coordinator</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="s-contact">Contact <span class="optional">(optional)</span></label>
-            <input type="text" id="s-contact" placeholder="Phone / WhatsApp">
-          </div>
-          <div class="field field-wide">
-            <label for="s-notes">Notes <span class="optional">(optional)</span></label>
-            <input type="text" id="s-notes" placeholder="e.g. Approves ground floor space bookings">
-          </div>
-          <button type="submit" class="btn-primary">Add stakeholder</button>
-          <p class="form-status" id="stakeholder-status" role="status"></p>
-        </form>
-      </div>
-      <div class="panel">
-        <h2>Directory</h2>
-        <div id="stakeholder-list" class="stakeholder-list" aria-live="polite"></div>
+    <section id="stakeholders" class="view" role="tabpanel" aria-labelledby="tab-stakeholders" data-view hidden>
+      <div class="split">
+        <div class="panel form-panel">
+          <h2>Add a stakeholder</h2>
+          <p class="form-hint">Community leaders, management contacts, shop partners: anyone coordinating the programme.</p>
+          <form id="stakeholder-form" novalidate autocomplete="off">
+            <div class="field">
+              <label for="s-name">Name</label>
+              <input type="text" id="s-name" required maxlength="80">
+            </div>
+            <div class="field">
+              <label for="s-role">Role</label>
+              <select id="s-role" required>
+                <option value="">Choose one&hellip;</option>
+                <option>Community Leader</option>
+                <option>Building Management</option>
+                <option>Shop Partner</option>
+                <option>Volunteer Coordinator</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field field-wide">
+              <label for="s-contact">Contact <span class="optional">(optional)</span></label>
+              <input type="text" id="s-contact" placeholder="Phone / WhatsApp" maxlength="80">
+            </div>
+            <div class="field field-wide">
+              <label for="s-notes">Notes <span class="optional">(optional)</span></label>
+              <input type="text" id="s-notes" placeholder="e.g. Approves ground floor space bookings" maxlength="200">
+            </div>
+            <button type="submit" class="btn-primary">Add stakeholder</button>
+            <p class="form-status" id="stakeholder-status" role="status"></p>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Directory</h2>
+          <div id="stakeholder-list" class="row-list"></div>
+        </div>
       </div>
     </section>
 
   </main>
 
   <footer class="footer">
-    <p>Thread &amp; Thrift &mdash; Theme 6: Waste-to-Community Value</p>
+    <p>Thread &amp; Thrift &middot; Theme 6: Waste-to-Community Value &middot; Sunway University community service</p>
   </footer>
 
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<datalist id="blocks-list"></datalist>
+<datalist id="donors-list"></datalist>
+<datalist id="makers-list"></datalist>
+
 <template id="fabric-row-template">
   <div class="fabric-row">
-    <select class="fabric-type">
+    <select class="fabric-type" aria-label="Fabric type">
       <option value="">Fabric type&hellip;</option>
       <option>Cotton</option>
       <option>Denim</option>
@@ -253,9 +292,14 @@
       <option>Mixed or unsorted</option>
       <option>Other</option>
     </select>
-    <input type="number" class="fabric-kg" step="0.1" min="0.1" placeholder="kg">
+    <div class="kg-input">
+      <input type="number" class="fabric-kg" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="0.0" aria-label="Weight in kilograms">
+      <span aria-hidden="true">kg</span>
+    </div>
     <button type="button" class="btn-remove-row" aria-label="Remove this fabric row">&times;</button>
   </div>
 </template>
 
 <script src="app.js"></script>
+</body>
+</html>

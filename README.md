@@ -7,13 +7,16 @@ Residents drop off old fabric, a volunteer sewing group turns it into tote bags,
 ## Features
 
 - **Dashboard** — key stats at a glance: fabric diverted (kg), items made, blocks participating, sessions run, estimated CO₂ saved, and a Sustainability Index scored against the programme's monthly targets (30 kg fabric / 12 items / 12 donors)
-- **Charts** — fabric collected by month, breakdown of items made by type, and sales by week (all rendered as inline SVG bar charts, no external chart library)
-- **Log a Drop-off** — data stewards record date, block, donor (optional), and one or more fabric types with weight per drop-off
+- **Charts** — fabric collected by month (last 12 months, empty months shown), items made by type, where items went, and sales by week (last 8 weeks). All are inline SVG or HTML bars sized to their panel, with no external chart library
+- **Recent activity** — the latest drop-offs and items, with a "show all" toggle and a two-click remove for fixing mistaken entries
+- **Log a Drop-off** — data stewards record date, block, donor (optional), and one or more fabric types with weight per drop-off, with a running kg total and suggestions for previously used blocks and names
 - **Log a Finished Item** — record item type, quantity, destination (returned to donor / family in need / local shop / sold / still with us), sale amount if sold, and who made it
 - **Donors & Participants** — automatically built directory of everyone who's dropped off fabric, searchable by name or block, with total kg and visit count
 - **Stakeholders** — a simple directory for community leaders, building management, shop partners, and volunteer coordinators
-- **CSV export** — download drop-offs, finished items, or sales as CSV files
+- **CSV export** — download drop-offs, finished items, or sales as CSV files (Excel-friendly; copies to the clipboard where downloads aren't available)
 - **Demo mode** — a visual-only walkthrough that simulates activity without touching real data
+- **Live status** — a small indicator shows whether the page is connected, still loading, view-only, or a preview that can't save
+- **Accessible and responsive** — keyboard-navigable tabs (arrow keys, Home/End), bookmarkable sections (`#log-donation`, `#donors`, …), tap/keyboard-friendly info tooltips, light and dark themes, and layouts tested from phone to desktop
 
 ## Files
 
@@ -25,7 +28,7 @@ Residents drop off old fabric, a volunteer sewing group turns it into tote bags,
 
 ## How it works
 
-This project is built as a **Claude Artifact** with a built-in live database (accessed via `window.claude.use("db")` in `app.js`), so drop-off, item, and stakeholder records are shared and persisted automatically — not just a static mockup. If the database isn't available (e.g. in certain previews), forms disable gracefully with an explanatory message instead of failing silently.
+This project is built as a **Claude Artifact** with a built-in live database (accessed via `window.claude.use("db")` in `app.js`), so drop-off, item, and stakeholder records are shared and persisted automatically — not just a static mockup. If the database isn't available (e.g. in certain previews), forms disable gracefully with an explanatory message instead of failing silently. Saves retry once on a transient error, and view-only visitors get a clear message instead of a failed write.
 
 Data flows one way: residents' real activity is entered through the forms, stored in three collections (`donations`, `items`, `stakeholders`), and the dashboard, charts, and directories all derive their numbers from those collections in real time via `onSnapshot` listeners.
 
