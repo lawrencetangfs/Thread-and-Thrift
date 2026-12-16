@@ -144,6 +144,7 @@
 
     <!-- LOG DONATION -->
     <section id="log-donation" class="view" role="tabpanel" aria-labelledby="tab-log-donation" data-view hidden>
+      <div class="split">
       <div class="panel form-panel">
         <h2>Log a fabric drop-off</h2>
         <p class="form-hint">For data stewards logging what residents bring in. Add a row for each fabric type in this drop-off.</p>
@@ -178,10 +179,18 @@
           <p class="form-status" id="donation-status" role="status"></p>
         </form>
       </div>
+      <div class="panel">
+        <h2>Recent drop-offs</h2>
+        <p class="list-summary" id="donation-summary"></p>
+        <div id="donation-list" class="row-list"></div>
+      </div>
+      </div>
     </section>
 
     <!-- LOG ITEM -->
     <section id="log-item" class="view" role="tabpanel" aria-labelledby="tab-log-item" data-view hidden>
+      <div class="split">
+      <div class="stack">
       <div class="panel form-panel">
         <h2>Log a finished item</h2>
         <p class="form-hint">Record what came out of a sewing session.</p>
@@ -264,6 +273,13 @@
           <button type="submit" class="btn-primary">Record hand-over</button>
           <p class="form-status" id="handover-status" role="status"></p>
         </form>
+      </div>
+      </div>
+      <div class="panel">
+        <h2>Recent items</h2>
+        <p class="list-summary" id="item-summary"></p>
+        <div id="item-list" class="row-list"></div>
+      </div>
       </div>
     </section>
 

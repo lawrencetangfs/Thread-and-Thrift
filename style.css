@@ -492,10 +492,9 @@ fieldset.field legend { font-size: .88rem; font-weight: 600; padding: 0; margin-
 .list-summary { font-size: .88rem; color: var(--soft); }
 .row-list { display: flex; flex-direction: column; gap: .5rem; }
 .entry {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: .4rem .8rem;
   padding: .7rem .85rem;
   border: 1px solid var(--line);
@@ -516,11 +515,15 @@ fieldset.field legend { font-size: .88rem; font-weight: 600; padding: 0; margin-
   color: var(--gold-text);
   white-space: nowrap;
 }
-.entry-notes { margin: 0; flex-basis: 100%; color: var(--soft); font-size: .88rem; overflow-wrap: anywhere; }
+.entry > .btn-del { align-self: start; margin: -.25rem -.35rem -.25rem 0; }
+.entry-notes { margin: 0; grid-column: 1 / -1; color: var(--soft); font-size: .88rem; overflow-wrap: anywhere; }
 
 /* ---------- Forms ---------- */
 .form-panel { max-width: 620px; }
 .panel-follow { margin-top: .9rem; }
+.stack { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+.stack .panel-follow { margin-top: 0; }
+.panel > .list-summary { margin: -.4rem 0 .9rem; }
 .form-hint { color: var(--soft); font-size: .92rem; margin: -.4rem 0 1.1rem; }
 #donation-form, #item-form, #stakeholder-form, #session-form, #feedback-form, #handover-form {
   display: grid;
@@ -626,6 +629,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .activity-row .kind { grid-column: 2; justify-self: start; }
   .activity-row .btn-del { grid-column: 3; grid-row: 1; }
   .activity-text { grid-column: 1 / -1; }
+  .entry-stats { grid-column: 1 / -1; }
   .band { padding-bottom: 2rem; }
   .btn-primary { justify-self: stretch; }
 }

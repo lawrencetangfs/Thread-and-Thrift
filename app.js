@@ -639,7 +639,7 @@
     return btn;
   }
   function refreshLists() {
-    keepFocus(() => { renderActivity(); renderStakeholders(); renderSessions(); renderFeedback(); });
+    keepFocus(() => { renderActivity(); renderStakeholders(); renderSessions(); renderFeedback(); renderDropoffList(); renderItemList(); });
   }
 
   function renderActivity() {
@@ -757,6 +757,55 @@
     state.feedback.forEach((f) => {
       wrap.appendChild(listEntry("feedback", f.id, fmt(f.rating) + " / 5",
         (f.when || "") + " · " + (f.who || "") + " · " + shortDate(f.date), norm(f.comment), "this response"));
+    });
+  }
+
+  // ---------- recent drop-offs and items, beside their forms ----------
+  const RECENT_MAX = 15;
+  const newestFirst = (a, b) => byDateAsc(b, a);
+
+  function renderDropoffList() {
+    const wrap = $("donation-list"), summary = $("donation-summary");
+    summary.textContent = "";
+    if (gate(wrap, ["donations"])) return;
+    clear(wrap);
+    if (!state.donations.length) {
+      wrap.appendChild(emptyNote("No drop-offs logged yet. Each one appears here as soon as it's saved."));
+      return;
+    }
+    const mk = currentMonthKey();
+    const month = state.donations.filter((d) => monthKey(d.date) === mk);
+    summary.textContent = "This month: " + fmt(month.reduce((s, d) => s + kgOf(d), 0), 1) + " kg from " +
+      fmt(month.length) + " drop-off" + (month.length === 1 ? "" : "s") + ", against a " + targetsFor(mk).kg + " kg target";
+    state.donations.slice().sort(newestFirst).slice(0, RECENT_MAX).forEach((d) => {
+      const types = Array.isArray(d.fabrics) ? d.fabrics.map((f) => f && f.type).filter(Boolean).join(", ") : "";
+      const meta = [shortDate(d.date), types, norm(d.block), norm(d.donor) ? "from " + norm(d.donor) : ""].filter(Boolean).join(" · ");
+      wrap.appendChild(listEntry("donations", d.id, fmt(kgOf(d), 1) + " kg", meta, norm(d.notes), "drop-off of " + fmt(kgOf(d), 1) + " kg"));
+    });
+  }
+
+  function renderItemList() {
+    const wrap = $("item-list"), summary = $("item-summary");
+    summary.textContent = "";
+    if (gate(wrap, ["items"])) return;
+    clear(wrap);
+    if (!state.items.length) {
+      wrap.appendChild(emptyNote("No items logged yet. Each one appears here as soon as it's saved."));
+      return;
+    }
+    const mk = currentMonthKey();
+    const made = state.items.filter((i) => monthKey(i.date) === mk).reduce((s, i) => s + qtyOf(i), 0);
+    const stock = state.items.filter((i) => i.destination === "Still with us").reduce((s, i) => s + qtyOf(i), 0);
+    summary.textContent = "Made this month: " + fmt(made) + " of " + targetsFor(mk).items + " · in stock: " + fmt(stock);
+    state.items.slice().sort(newestFirst).slice(0, RECENT_MAX).forEach((i) => {
+      const meta = [
+        shortDate(i.date),
+        i.destination ? "→ " + i.destination + (i.handedOn ? " " + shortDate(i.handedOn) : "") : "",
+        isSale(i) ? "RM " + fmt(i.saleAmount, Number.isInteger(Number(i.saleAmount)) ? 0 : 2) : "",
+        norm(i.madeBy) ? "by " + norm(i.madeBy) : "",
+      ].filter(Boolean).join(" · ");
+      const title = (qtyOf(i) || 1) + "× " + (norm(i.itemType) || "item");
+      wrap.appendChild(listEntry("items", i.id, title, meta, "", "item entry " + title));
     });
   }
 
@@ -892,8 +941,8 @@
   function renderFor(col) {
     if (col === "stakeholders") { keepFocus(renderStakeholders); return; }
     renderDashboard();
-    if (col === "donations") renderDonors();
-    if (col === "items") renderStock();
+    if (col === "donations") { renderDonors(); keepFocus(renderDropoffList); }
+    if (col === "items") { renderStock(); keepFocus(renderItemList); }
     if (col === "sessions") keepFocus(renderSessions);
     if (col === "feedback") keepFocus(renderFeedback);
     renderSuggestions();
@@ -905,6 +954,8 @@
     renderSessions();
     renderFeedback();
     renderStock();
+    renderDropoffList();
+    renderItemList();
     renderSuggestions();
   }
 

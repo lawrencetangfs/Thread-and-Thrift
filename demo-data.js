@@ -83,7 +83,7 @@
       const makes = int(3, 5);
       for (let i = 0; i < makes; i++) {
         const itemType = pick(TYPES), quantity = itemType === "Cleaning rag" ? int(6, 12) : int(2, 6);
-        const dest = back === 0 && i === 0 ? "Still with us" : pick(["Returned to donor", "Family in need", "Local shop", "Local shop", "Sold", "Still with us"]);
+        const dest = back === 0 && i < 3 ? "Still with us" : pick(["Returned to donor", "Family in need", "Local shop", "Local shop", "Sold", "Still with us"]);
         const item = { date: sessionDate, itemType, quantity, destination: dest, madeBy: pick(MAKERS) };
         if (dest === "Sold") item.saleAmount = quantity * PRICE[itemType];
         if (back > 0 && dest === "Still with us") { item.destination = "Family in need"; item.handedOn = day(Math.min(last, sessionDay + 7)); }
@@ -134,7 +134,7 @@
       }],
       [12, (state) => {                              // stock goes out
         const stock = state.items.filter((i) => i.destination === "Still with us" && i.id);
-        if (!stock.length) return null;
+        if (stock.length < 3) return null;     // keep some stock for the hand-over form
         const item = pick(stock), destination = pick(["Family in need", "Local shop", "Sold", "Returned to donor"]);
         const next = Object.assign({}, item, { destination, handedOn: todayISO() });
         delete next.id;

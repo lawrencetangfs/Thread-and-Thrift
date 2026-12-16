@@ -9,8 +9,8 @@ Residents drop off old fabric, a volunteer sewing group turns it into tote bags,
 - **Dashboard** — key stats at a glance: fabric diverted (kg), items made, blocks participating, sessions run, estimated CO₂ saved, and a Sustainability Index scored against the programme's monthly targets (first session month 20 kg / 24 items / 12 participants and 12 volunteers, later 15 kg / 18 / 8 and 8), plus fabric reuse rate, latest attendance and average satisfaction
 - **Charts** — fabric collected by month (last 12 months, empty months shown), items made by type, where items went, and sales by week (last 8 weeks). All are inline SVG or HTML bars sized to their panel, with no external chart library
 - **Recent activity** — the latest drop-offs and items, with a "show all" toggle and a two-click remove for fixing mistaken entries
-- **Log a Drop-off** — data stewards record date, block, donor (optional), and one or more fabric types with weight per drop-off, with a running kg total and suggestions for previously used blocks and names
-- **Log a Finished Item** — record item type, quantity, destination (returned to donor / family in need / local shop / sold / still with us), sale amount if sold, and who made it
+- **Log a Drop-off** — data stewards record date, block, donor (optional), and one or more fabric types with weight per drop-off, with a running kg total and suggestions for previously used blocks and names; the latest 15 drop-offs and this month's total sit beside the form
+- **Log a Finished Item** — record item type, quantity, destination (returned to donor / family in need / local shop / sold / still with us), sale amount if sold, and who made it; the latest 15 items, this month's count against target and the stock on hand sit beside the form
 - **Log a Session** — date, resident participants, volunteers and kg of fabric used
 - **Feedback** — anonymous 1–5 satisfaction ratings asked before and after a session, with average and standard deviation
 - **Hand over stock** — move items marked "still with us" to where they went, in full or in part
