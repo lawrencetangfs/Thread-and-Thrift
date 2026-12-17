@@ -3,7 +3,14 @@
 
   // ---------- constants ----------
   const SVGNS = "http://www.w3.org/2000/svg";
-  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  // English / Bahasa Melayu (i18n.js). Without it, the page stays in English.
+  const I18N = window.LedgerI18n || {
+    t: (k, v) => (v ? k.replace(/\{(\w+)\}/g, (m, x) => (x in v ? String(v[x]) : m)) : k),
+    tv: (x) => x,
+    months: () => ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  };
+  const t = I18N.t, tv = I18N.tv;
+  const MONTHS_OF = () => I18N.months();
   const CO2_PER_KG = 3.2;        // kg CO2e avoided per kg textile diverted & reused (conservative; see tooltip)
   // Monthly targets: weight and attendance from the Project Plan; items at its ratio of 30 per 25 kg.
   const TARGETS_FIRST = { kg: 20, items: 24, people: 12 };
@@ -23,7 +30,13 @@
     ["sessions", "date", "desc", 200],
     ["feedback", "date", "desc", 1000],
   ];
-  const NOUN = { donations: "drop-offs", items: "finished items", stakeholders: "stakeholders", sessions: "sessions", feedback: "feedback" };
+  const LOAD_ERROR = {
+    donations: "Couldn't load drop-offs right now. Reload the page to try again.",
+    items: "Couldn't load finished items right now. Reload the page to try again.",
+    stakeholders: "Couldn't load stakeholders right now. Reload the page to try again.",
+    sessions: "Couldn't load sessions right now. Reload the page to try again.",
+    feedback: "Couldn't load feedback right now. Reload the page to try again.",
+  };
 
   const state = {
     donations: [],
@@ -108,7 +121,7 @@
     if (m > 12) { m = 1; y += 1; }
     return y + "-" + pad(m);
   }
-  function monthLabel(key) { return MONTHS[+key.slice(5, 7) - 1] + " " + key.slice(2, 4); }
+  function monthLabel(key) { return MONTHS_OF()[+key.slice(5, 7) - 1] + " " + key.slice(2, 4); }
   function weekStartISO(s) {
     const d = parseISO(s);
     if (!d) return null;
@@ -120,7 +133,7 @@
   function shortDate(s) {
     const d = parseISO(s);
     if (!d) return "—";
-    const base = d.getDate() + " " + MONTHS[d.getMonth()];
+    const base = d.getDate() + " " + MONTHS_OF()[d.getMonth()];
     return d.getFullYear() === new Date().getFullYear() ? base : base + " " + String(d.getFullYear()).slice(2);
   }
 
@@ -201,21 +214,21 @@
   // ---------- sync status pill ----------
   function updateSync() {
     const pill = $("sync"), text = $("sync-text");
-    let s, t;
-    if (!state.dbResolved) { s = "connecting"; t = "Connecting…"; }
-    else if (!state.db) { s = "offline"; t = "Saving isn't available here"; }
-    else if (state.mode === "demo") { s = "demo"; t = "Demo · sample data, nothing is saved"; }
-    else if (COLLECTIONS.some((c) => state.failed[c])) { s = "error"; t = "Some data couldn't load"; }
-    else if (COLLECTIONS.some((c) => state.slow[c])) { s = "slow"; t = "Still connecting; figures may be out of date"; }
-    else if (COLLECTIONS.some((c) => !state.loaded[c])) { s = "connecting"; t = "Loading…"; }
+    let s, label;
+    if (!state.dbResolved) { s = "connecting"; label = "Connecting…"; }
+    else if (!state.db) { s = "offline"; label = "Saving isn't available here"; }
+    else if (state.mode === "demo") { s = "demo"; label = "Demo · sample data, nothing is saved"; }
+    else if (COLLECTIONS.some((c) => state.failed[c])) { s = "error"; label = "Some data couldn't load"; }
+    else if (COLLECTIONS.some((c) => state.slow[c])) { s = "slow"; label = "Still connecting; figures may be out of date"; }
+    else if (COLLECTIONS.some((c) => !state.loaded[c])) { s = "connecting"; label = "Loading…"; }
     else if (state.mode === "local") {
       s = "local";
-      t = state.db.persistent ? "Offline · saved on this device only" : "Offline · lost when this page closes";
+      label = state.db.persistent ? "Offline · saved on this device only" : "Offline · lost when this page closes";
     }
-    else if (state.readOnly) { s = "live"; t = "Live · view only"; }
-    else { s = "live"; t = "Live · saved for everyone"; }
+    else if (state.readOnly) { s = "live"; label = "Live · view only"; }
+    else { s = "live"; label = "Live · saved for everyone"; }
     pill.dataset.state = s;
-    text.textContent = t;
+    text.textContent = t(label);
   }
 
   // ---------- CSV export ----------
@@ -263,7 +276,7 @@
 
   async function doExport(kind) {
     if (["donations", "items", "sessions", "feedback"].some((c) => !state.loaded[c])) {
-      toast("Records are still loading. Try again in a moment.");
+      toast(t("Records are still loading. Try again in a moment."));
       return;
     }
     const name = (what) => "thread-and-thrift-" + (state.mode === "demo" ? "demo-" : "") + what + "-" + todayISO() + ".csv";
@@ -280,18 +293,18 @@
       try {
         // The BOM lets Excel read names with non-English characters correctly.
         await state.downloads.save({ filename: job.filename, data: "﻿" + job.data });
-        toast("Saved " + job.filename);
+        toast(t("Saved {file}", { file: job.filename }));
       } catch (e) {
-        toast("The download didn't go through.", "err");
+        toast(t("The download didn't go through."), "err");
       }
       return;
     }
     // No downloads in this view: copy the CSV instead (still inside the click).
     try {
       await navigator.clipboard.writeText(job.data);
-      toast("Downloads aren't available here, so the CSV was copied to your clipboard. Paste it into a spreadsheet.");
+      toast(t("Downloads aren't available here, so the CSV was copied to your clipboard. Paste it into a spreadsheet."));
     } catch (e) {
-      toast("Couldn't export from this view.", "err");
+      toast(t("Couldn't export from this view."), "err");
     }
   }
 
@@ -328,13 +341,14 @@
     const toggle = $("demo-toggle");
     const banner = $("demo-banner");
     let timer = null;
+    labelDemo();
 
     toggle.addEventListener("click", () => {
       const starting = state.mode !== "demo";
       clearInterval(timer);
       timer = null;
       if (starting) {
-        if (!window.LedgerDB || !window.LedgerDemo) { toast("Demo mode couldn't start on this page.", "err"); return; }
+        if (!window.LedgerDB || !window.LedgerDemo) { toast(t("Demo mode couldn't start on this page."), "err"); return; }
         const db = window.LedgerDB.memory(window.LedgerDemo.seed(todayISO()));
         const sim = window.LedgerDemo.simulator(db);
         connect(db, "demo");
@@ -347,9 +361,13 @@
       }
       banner.hidden = !starting;
       toggle.setAttribute("aria-pressed", String(starting));
-      toggle.lastChild.textContent = starting ? " Stop demo" : " Demo mode";
-      toggle.firstChild.textContent = starting ? "■" : "▶";
+      labelDemo();
     });
+  }
+  function labelDemo() {
+    const toggle = $("demo-toggle"), on = state.mode === "demo";
+    toggle.lastChild.textContent = " " + t(on ? "Stop demo" : "Demo mode");
+    toggle.firstChild.textContent = on ? "■" : "▶";
   }
 
   // ---------- loading / error gate shared by every list and chart ----------
@@ -357,12 +375,12 @@
     const failed = cols.find((c) => state.failed[c]);
     if (failed) {
       clear(wrap);
-      wrap.appendChild(emptyNote("Couldn't load " + NOUN[failed] + " right now. Reload the page to try again.", true));
+      wrap.appendChild(emptyNote(t(LOAD_ERROR[failed]), true));
       return true;
     }
     if (cols.some((c) => !state.loaded[c])) {
       clear(wrap);
-      wrap.appendChild(emptyNote(cols.some((c) => state.slow[c]) ? "Still connecting…" : "Loading…"));
+      wrap.appendChild(emptyNote(t(cols.some((c) => state.slow[c]) ? "Still connecting…" : "Loading…")));
       return true;
     }
     return false;
@@ -375,6 +393,8 @@
     if (!ready) {
       ids.forEach((id) => { $(id).textContent = "—"; });
       $("index-fill").style.width = "0";
+      $("stat-people-unit").textContent = t("participants + volunteers");
+      $("stat-rating-unit").textContent = t("average after a session, out of 5");
       return;
     }
     const kg = state.donations.reduce((s, d) => s + kgOf(d), 0);
@@ -413,12 +433,12 @@
     const latest = state.sessions.slice().sort(byDateAsc).pop();
     $("stat-people").textContent = latest ? fmt((Number(latest.participants) || 0) + (Number(latest.volunteers) || 0)) : "—";
     $("stat-people-unit").textContent = latest
-      ? fmt(latest.participants) + " participants, " + fmt(latest.volunteers) + " volunteers"
-      : "participants + volunteers";
+      ? t("{p} participants, {v} volunteers", { p: fmt(latest.participants), v: fmt(latest.volunteers) })
+      : t("participants + volunteers");
 
     const after = ratingsFor("After"), before = ratingsFor("Before");
     $("stat-rating").textContent = after ? fmt(after.mean, 1) : "—";
-    $("stat-rating-unit").textContent = before ? "after a session (before: " + fmt(before.mean, 1) + ")" : "average after a session, out of 5";
+    $("stat-rating-unit").textContent = before ? t("after a session (before: {n})", { n: fmt(before.mean, 1) }) : t("average after a session, out of 5");
   }
 
   // ---------- SVG bar chart, drawn at the container's real width ----------
@@ -502,7 +522,7 @@
     if (byMonth.size === 0) {
       unsetChart(wrap);
       clear(wrap);
-      wrap.appendChild(emptyNote("No drop-offs logged yet. Log one from the “Log a drop-off” tab and it will show up here."));
+      wrap.appendChild(emptyNote(t("No drop-offs logged yet. Log one from the “Log a drop-off” tab and it will show up here.")));
       return;
     }
     // Every month from the first record to now (or the latest record), so gaps show as gaps. Last 12 only.
@@ -516,13 +536,13 @@
     setChart(wrap, {
       labels: shown.map(monthLabel),
       values,
-      titles: shown.map((m, i) => monthLabel(m) + ": " + fmt(values[i], 1) + " kg"),
+      titles: shown.map((m, i) => t("{month}: {kg} kg", { month: monthLabel(m), kg: fmt(values[i], 1) })),
       valueFmt: (v) => fmt(v, v < 10 ? 1 : 0),
       highlight: shown.indexOf(cur),
-      ariaLabel: "Kilograms of fabric collected by month: " + shown.map((m, i) => monthLabel(m) + " " + fmt(values[i], 1)).join(", "),
+      ariaLabel: t("Kilograms of fabric collected by month: {list}", { list: shown.map((m, i) => monthLabel(m) + " " + fmt(values[i], 1)).join(", ") }),
     });
     const thisMonth = byMonth.get(cur) || 0;
-    note.append("This month: ", el("strong", { text: fmt(thisMonth, 1) + " kg" }), " of the " + targetsFor(cur).kg + " kg target");
+    note.append(t("This month: "), el("strong", { text: fmt(thisMonth, 1) + " kg" }), t(" of the {n} kg target", { n: targetsFor(cur).kg }));
   }
 
   function renderBars(wrap, rows, emptyText) {
@@ -548,8 +568,8 @@
       const t = norm(i.itemType) || "Other";
       byType.set(t, (byType.get(t) || 0) + qtyOf(i));
     });
-    const rows = Array.from(byType, ([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
-    renderBars(wrap, rows, "No finished items logged yet. They'll show up here once a session's done.");
+    const rows = Array.from(byType, ([label, count]) => ({ label: tv(label), count })).sort((a, b) => b.count - a.count);
+    renderBars(wrap, rows, t("No finished items logged yet. They'll show up here once a session's done."));
   }
 
   function renderDestinations() {
@@ -561,8 +581,9 @@
       byDest.set(d, (byDest.get(d) || 0) + qtyOf(i));
     });
     const order = (k) => { const i = DESTINATIONS.indexOf(k); return i < 0 ? 99 : i; };
-    const rows = Array.from(byDest, ([label, count]) => ({ label, count })).sort((a, b) => order(a.label) - order(b.label));
-    renderBars(wrap, rows, "Once items are logged, this shows how many went back to donors, to families, to shops or were sold.");
+    const rows = Array.from(byDest, ([label, count]) => ({ label, count })).sort((a, b) => order(a.label) - order(b.label))
+      .map((r) => ({ label: tv(r.label), count: r.count }));
+    renderBars(wrap, rows, t("Once items are logged, this shows how many went back to donors, to families, to shops or were sold."));
   }
 
   function renderSales() {
@@ -573,7 +594,7 @@
     if (sold.length === 0) {
       unsetChart(wrap);
       clear(wrap);
-      wrap.appendChild(emptyNote("No sales logged yet. Mark an item's destination as “Sold” with an amount to see weekly sales here."));
+      wrap.appendChild(emptyNote(t("No sales logged yet. Mark an item's destination as “Sold” with an amount to see weekly sales here.")));
       return;
     }
     const byWeek = new Map();
@@ -582,27 +603,27 @@
       if (wk) byWeek.set(wk, (byWeek.get(wk) || 0) + Number(i.saleAmount));
     });
     const keys = Array.from(byWeek.keys()).sort();
-    if (!keys.length) { unsetChart(wrap); clear(wrap); wrap.appendChild(emptyNote("Sales are logged but none have a valid date.")); return; }
+    if (!keys.length) { unsetChart(wrap); clear(wrap); wrap.appendChild(emptyNote(t("Sales are logged but none have a valid date."))); return; }
     const thisWeek = weekStartISO(todayISO());
     const end = keys[keys.length - 1] > thisWeek ? keys[keys.length - 1] : thisWeek;
     const weeks = [];
     for (let w = keys[0], guard = 0; w <= end && guard < 1000; w = addDaysISO(w, 7), guard++) weeks.push(w);
     const shown = weeks.slice(-8);
     const values = shown.map((w) => byWeek.get(w) || 0);
-    const label = (w) => { const d = parseISO(w); return d.getDate() + " " + MONTHS[d.getMonth()]; };
+    const label = (w) => { const d = parseISO(w); return d.getDate() + " " + MONTHS_OF()[d.getMonth()]; };
     setChart(wrap, {
       labels: shown.map(label),
       values,
-      titles: shown.map((w, i) => "Week of " + label(w) + ": RM " + fmt(values[i], 2)),
+      titles: shown.map((w, i) => t("Week of {date}: RM {amount}", { date: label(w), amount: fmt(values[i], 2) })),
       valueFmt: (v) => fmt(v),
       axisFmt: (v) => "RM" + fmt(v),
       padLeft: 46,
       highlight: shown.indexOf(thisWeek),
-      ariaLabel: "Sales in ringgit by week: " + shown.map((w, i) => label(w) + " RM " + fmt(values[i])).join(", "),
+      ariaLabel: t("Sales in ringgit by week: {list}", { list: shown.map((w, i) => label(w) + " RM " + fmt(values[i])).join(", ") }),
     });
     const total = sold.reduce((s, i) => s + Number(i.saleAmount), 0);
     const pieces = sold.reduce((s, i) => s + qtyOf(i), 0);
-    note.append("All time: ", el("strong", { text: "RM " + fmt(total, 2) }), " from " + fmt(pieces) + " item" + (pieces === 1 ? "" : "s") + " sold");
+    note.append(t("All time: "), el("strong", { text: "RM " + fmt(total, 2) }), t(pieces === 1 ? " from {n} item sold" : " from {n} items sold", { n: fmt(pieces) }));
   }
 
   // Two-click delete shared by the activity log and stakeholder directory.
@@ -614,8 +635,8 @@
       type: "button",
       class: isArmed ? "btn-del armed" : "btn-del",
       "data-key": key,
-      "aria-label": isArmed ? "Confirm: " + ariaLabel : ariaLabel,
-      text: isArmed ? armedLabel : label,
+      "aria-label": isArmed ? t("Confirm: {what}", { what: ariaLabel }) : ariaLabel,
+      text: isArmed ? t(armedLabel) : t(label),
     });
     btn.addEventListener("click", async () => {
       clearTimeout(armed.timer);
@@ -630,9 +651,9 @@
       btn.textContent = "…";
       try {
         await withRetry(onConfirm);
-        toast("Removed.");
+        toast(t("Removed."));
       } catch (e) {
-        toast(writeErrorText(e, "remove"), "err");
+        toast(t(writeError(e, "remove")), "err");
         refreshLists();
       }
     });
@@ -652,25 +673,25 @@
       const bits = [];
       if (kgOf(d)) bits.push(fmt(kgOf(d), 1) + " kg");
       const types = Array.isArray(d.fabrics) ? d.fabrics.map((f) => f && f.type).filter(Boolean) : [];
-      if (types.length) bits.push(types.join(", "));
+      if (types.length) bits.push(types.map(tv).join(", "));
       if (norm(d.block)) bits.push(norm(d.block));
-      if (norm(d.donor)) bits.push("from " + norm(d.donor));
+      if (norm(d.donor)) bits.push(t("from {name}", { name: norm(d.donor) }));
       entries.push({ col: "donations", id: d.id, date: d.date || "", createdAt: d.createdAt || 0, kind: "donation",
-        kindLabel: "Drop-off", text: bits.length ? bits.join(" · ") : "Fabric logged", what: "drop-off" });
+        kindLabel: t("Drop-off"), text: bits.length ? bits.join(" · ") : t("Fabric logged"), what: "Remove this drop-off ({text})" });
     });
     if (state.loaded.items) state.items.forEach((i) => {
-      const bits = [(qtyOf(i) || 1) + "× " + (norm(i.itemType) || "item")];
-      if (i.destination) bits.push("→ " + i.destination);
+      const bits = [(qtyOf(i) || 1) + "× " + (tv(norm(i.itemType)) || t("item"))];
+      if (i.destination) bits.push("→ " + tv(i.destination));
       if (isSale(i)) bits.push("RM " + fmt(i.saleAmount, Number.isInteger(Number(i.saleAmount)) ? 0 : 2));
-      if (norm(i.madeBy)) bits.push("by " + norm(i.madeBy));
+      if (norm(i.madeBy)) bits.push(t("by {name}", { name: norm(i.madeBy) }));
       entries.push({ col: "items", id: i.id, date: i.date || "", createdAt: i.createdAt || 0, kind: "item",
-        kindLabel: "Made", text: bits.join(" · "), what: "item entry" });
+        kindLabel: t("Made"), text: bits.join(" · "), what: "Remove this item entry ({text})" });
     });
     entries.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt);
 
     clear(wrap);
     if (!entries.length) {
-      wrap.appendChild(emptyNote("Nothing logged yet. Activity appears here as soon as the first drop-off or item is logged."));
+      wrap.appendChild(emptyNote(t("Nothing logged yet. Activity appears here as soon as the first drop-off or item is logged.")));
       return;
     }
     const limit = state.showAllActivity ? ACTIVITY_MAX : ACTIVITY_PREVIEW;
@@ -681,7 +702,7 @@
         el("span", { class: "kind " + e.kind, text: e.kindLabel }),
         el("span", { class: "activity-text", text: e.text }),
         canDelete
-          ? deleteButton(e.col + ":" + e.id, "×", "Remove?", "Remove this " + e.what + " (" + e.text + ")",
+          ? deleteButton(e.col + ":" + e.id, "×", "Remove?", t(e.what, { text: e.text }),
               () => state.db.collection(e.col).doc(e.id).delete())
           : el("span"),
       ]));
@@ -689,8 +710,8 @@
     if (entries.length > ACTIVITY_PREVIEW) {
       more.hidden = false;
       more.textContent = state.showAllActivity
-        ? "Show fewer"
-        : "Show all " + fmt(Math.min(entries.length, ACTIVITY_MAX)) + " entries";
+        ? t("Show fewer")
+        : t("Show all {n} entries", { n: fmt(Math.min(entries.length, ACTIVITY_MAX)) });
     }
   }
 
@@ -725,7 +746,7 @@
         el("span", { class: "entry-meta", text: meta }),
       ]),
       canWrite() && id
-        ? deleteButton(col + ":" + id, "Remove", "Confirm remove", "Remove " + what,
+        ? deleteButton(col + ":" + id, "Remove", "Confirm remove", what,
             () => state.db.collection(col).doc(id).delete())
         : null,
       notes ? el("p", { class: "entry-notes", text: notes }) : null,
@@ -736,11 +757,11 @@
     const wrap = $("session-list");
     if (gate(wrap, ["sessions"])) return;
     clear(wrap);
-    if (!state.sessions.length) { wrap.appendChild(emptyNote("No sessions logged yet.")); return; }
+    if (!state.sessions.length) { wrap.appendChild(emptyNote(t("No sessions logged yet."))); return; }
     state.sessions.forEach((s) => {
       wrap.appendChild(listEntry("sessions", s.id, shortDate(s.date),
-        fmt(s.participants) + " participants · " + fmt(s.volunteers) + " volunteers · " + fmt(s.usedKg, 1) + " kg used",
-        norm(s.notes), "session on " + shortDate(s.date)));
+        t("{p} participants · {v} volunteers · {kg} kg used", { p: fmt(s.participants), v: fmt(s.volunteers), kg: fmt(s.usedKg, 1) }),
+        norm(s.notes), t("Remove session on {date}", { date: shortDate(s.date) })));
     });
   }
 
@@ -749,14 +770,15 @@
     summary.textContent = "";
     if (gate(wrap, ["feedback"])) return;
     clear(wrap);
-    if (!state.feedback.length) { wrap.appendChild(emptyNote("No feedback recorded yet.")); return; }
+    if (!state.feedback.length) { wrap.appendChild(emptyNote(t("No feedback recorded yet."))); return; }
     summary.textContent = ["Before", "After"].map((when) => {
       const r = ratingsFor(when);
-      return r ? when + ": " + fmt(r.mean, 1) + " average, SD " + fmt(r.sd, 2) + " (" + r.n + ")" : when + ": none yet";
+      return r ? t("{when}: {mean} average, SD {sd} ({n})", { when: tv(when), mean: fmt(r.mean, 1), sd: fmt(r.sd, 2), n: r.n })
+        : t("{when}: none yet", { when: tv(when) });
     }).join(" · ");
     state.feedback.forEach((f) => {
       wrap.appendChild(listEntry("feedback", f.id, fmt(f.rating) + " / 5",
-        (f.when || "") + " · " + (f.who || "") + " · " + shortDate(f.date), norm(f.comment), "this response"));
+        tv(f.when || "") + " · " + tv(f.who || "") + " · " + shortDate(f.date), norm(f.comment), t("Remove this response")));
     });
   }
 
@@ -770,17 +792,19 @@
     if (gate(wrap, ["donations"])) return;
     clear(wrap);
     if (!state.donations.length) {
-      wrap.appendChild(emptyNote("No drop-offs logged yet. Each one appears here as soon as it's saved."));
+      wrap.appendChild(emptyNote(t("No drop-offs logged yet. Each one appears here as soon as it's saved.")));
       return;
     }
     const mk = currentMonthKey();
     const month = state.donations.filter((d) => monthKey(d.date) === mk);
-    summary.textContent = "This month: " + fmt(month.reduce((s, d) => s + kgOf(d), 0), 1) + " kg from " +
-      fmt(month.length) + " drop-off" + (month.length === 1 ? "" : "s") + ", against a " + targetsFor(mk).kg + " kg target";
+    summary.textContent = t(month.length === 1
+      ? "This month: {kg} kg from {n} drop-off, against a {target} kg target"
+      : "This month: {kg} kg from {n} drop-offs, against a {target} kg target",
+      { kg: fmt(month.reduce((s, d) => s + kgOf(d), 0), 1), n: fmt(month.length), target: targetsFor(mk).kg });
     state.donations.slice().sort(newestFirst).slice(0, RECENT_MAX).forEach((d) => {
-      const types = Array.isArray(d.fabrics) ? d.fabrics.map((f) => f && f.type).filter(Boolean).join(", ") : "";
-      const meta = [shortDate(d.date), types, norm(d.block), norm(d.donor) ? "from " + norm(d.donor) : ""].filter(Boolean).join(" · ");
-      wrap.appendChild(listEntry("donations", d.id, fmt(kgOf(d), 1) + " kg", meta, norm(d.notes), "drop-off of " + fmt(kgOf(d), 1) + " kg"));
+      const types = Array.isArray(d.fabrics) ? d.fabrics.map((f) => f && f.type).filter(Boolean).map(tv).join(", ") : "";
+      const meta = [shortDate(d.date), types, norm(d.block), norm(d.donor) ? t("from {name}", { name: norm(d.donor) }) : ""].filter(Boolean).join(" · ");
+      wrap.appendChild(listEntry("donations", d.id, fmt(kgOf(d), 1) + " kg", meta, norm(d.notes), t("Remove drop-off of {kg} kg", { kg: fmt(kgOf(d), 1) })));
     });
   }
 
@@ -790,22 +814,22 @@
     if (gate(wrap, ["items"])) return;
     clear(wrap);
     if (!state.items.length) {
-      wrap.appendChild(emptyNote("No items logged yet. Each one appears here as soon as it's saved."));
+      wrap.appendChild(emptyNote(t("No items logged yet. Each one appears here as soon as it's saved.")));
       return;
     }
     const mk = currentMonthKey();
     const made = state.items.filter((i) => monthKey(i.date) === mk).reduce((s, i) => s + qtyOf(i), 0);
     const stock = state.items.filter((i) => i.destination === "Still with us").reduce((s, i) => s + qtyOf(i), 0);
-    summary.textContent = "Made this month: " + fmt(made) + " of " + targetsFor(mk).items + " · in stock: " + fmt(stock);
+    summary.textContent = t("Made this month: {made} of {target} · in stock: {stock}", { made: fmt(made), target: targetsFor(mk).items, stock: fmt(stock) });
     state.items.slice().sort(newestFirst).slice(0, RECENT_MAX).forEach((i) => {
       const meta = [
         shortDate(i.date),
-        i.destination ? "→ " + i.destination + (i.handedOn ? " " + shortDate(i.handedOn) : "") : "",
+        i.destination ? "→ " + tv(i.destination) + (i.handedOn ? " " + shortDate(i.handedOn) : "") : "",
         isSale(i) ? "RM " + fmt(i.saleAmount, Number.isInteger(Number(i.saleAmount)) ? 0 : 2) : "",
-        norm(i.madeBy) ? "by " + norm(i.madeBy) : "",
+        norm(i.madeBy) ? t("by {name}", { name: norm(i.madeBy) }) : "",
       ].filter(Boolean).join(" · ");
-      const title = (qtyOf(i) || 1) + "× " + (norm(i.itemType) || "item");
-      wrap.appendChild(listEntry("items", i.id, title, meta, "", "item entry " + title));
+      const title = (qtyOf(i) || 1) + "× " + (tv(norm(i.itemType)) || t("item"));
+      wrap.appendChild(listEntry("items", i.id, title, meta, "", t("Remove item entry {title}", { title })));
     });
   }
 
@@ -817,10 +841,11 @@
     clear(select);
     const stock = inStock().sort(byDateAsc);
     const placeholder = !state.loaded.items ? "Loading…" : stock.length ? "Choose one…" : "Nothing in stock";
-    select.appendChild(el("option", { value: "", text: placeholder }));
+    select.appendChild(el("option", { value: "", text: t(placeholder) }));
     stock.forEach((i) => select.appendChild(el("option", {
       value: i.id,
-      text: qtyOf(i) + "× " + (norm(i.itemType) || "item") + ", made " + shortDate(i.date) + (norm(i.madeBy) ? " by " + norm(i.madeBy) : ""),
+      text: t("{qty}× {type}, made {date}", { qty: qtyOf(i), type: tv(norm(i.itemType)) || t("item"), date: shortDate(i.date) }) +
+        (norm(i.madeBy) ? t(" by {name}", { name: norm(i.madeBy) }) : ""),
     })));
     select.value = stock.some((i) => i.id === chosen) ? chosen : "";
   }
@@ -853,7 +878,7 @@
     if (gate(wrap, ["donations"])) return;
     if (!state.donations.length) {
       clear(wrap);
-      wrap.appendChild(emptyNote("No drop-offs logged yet. Donors appear here automatically."));
+      wrap.appendChild(emptyNote(t("No drop-offs logged yet. Donors appear here automatically.")));
       return;
     }
     const byDonor = new Map();
@@ -861,7 +886,7 @@
     state.donations.slice().sort((a, b) => byDateAsc(b, a)).forEach((d) => {
       const name = norm(d.donor);
       const key = name.toLowerCase() || "\u0000unspecified";
-      if (!byDonor.has(key)) byDonor.set(key, { name: name || "Unspecified donor", unnamed: !name, block: "", kg: 0, visits: 0, lastDate: "" });
+      if (!byDonor.has(key)) byDonor.set(key, { name: name || t("Unspecified donor"), unnamed: !name, block: "", kg: 0, visits: 0, lastDate: "" });
       const r = byDonor.get(key);
       if (name && r.name === r.name.toLowerCase() && name !== name.toLowerCase()) r.name = name; // prefer "Mrs. Lim" over "mrs. lim"
       r.kg += kgOf(d);
@@ -875,21 +900,21 @@
     if (q) rows = rows.filter((r) => r.name.toLowerCase().includes(q) || r.block.toLowerCase().includes(q));
 
     summary.textContent = q
-      ? fmt(rows.length) + " match" + (rows.length === 1 ? "" : "es")
-      : fmt(named) + " named donor" + (named === 1 ? "" : "s");
+      ? t(rows.length === 1 ? "{n} match" : "{n} matches", { n: fmt(rows.length) })
+      : t(named === 1 ? "{n} named donor" : "{n} named donors", { n: fmt(named) });
 
     clear(wrap);
-    if (!rows.length) { wrap.appendChild(emptyNote("No donors match “" + q + "”.")); return; }
+    if (!rows.length) { wrap.appendChild(emptyNote(t("No donors match “{q}”.", { q }))); return; }
     rows.forEach((r) => {
       wrap.appendChild(el("div", { class: "entry" }, [
         el("div", { class: "entry-main" }, [
           el("span", { class: "entry-name", text: r.name }),
-          el("span", { class: "entry-meta", text: r.block || "Block not recorded" }),
+          el("span", { class: "entry-meta", text: r.block || t("Block not recorded") }),
         ]),
         el("div", { class: "entry-stats" }, [
           el("span", {}, [el("strong", { text: fmt(r.kg, 1) }), document.createTextNode(" kg")]),
-          el("span", {}, [el("strong", { text: fmt(r.visits) }), document.createTextNode(r.visits === 1 ? " visit" : " visits")]),
-          r.lastDate ? el("span", { text: "last " + shortDate(r.lastDate) }) : null,
+          el("span", {}, [el("strong", { text: fmt(r.visits) }), document.createTextNode(t(r.visits === 1 ? " visit" : " visits"))]),
+          r.lastDate ? el("span", { text: t("last {date}", { date: shortDate(r.lastDate) }) }) : null,
         ]),
       ]));
     });
@@ -901,20 +926,20 @@
     if (gate(wrap, ["stakeholders"])) return;
     clear(wrap);
     if (!state.stakeholders.length) {
-      wrap.appendChild(emptyNote("No stakeholders added yet. Use the form to add the first one."));
+      wrap.appendChild(emptyNote(t("No stakeholders added yet. Use the form to add the first one.")));
       return;
     }
     state.stakeholders.forEach((s) => {
-      const name = norm(s.name) || "Unnamed";
+      const name = norm(s.name) || t("Unnamed");
       const main = el("div", { class: "entry-main" }, [
         el("span", { class: "entry-name", text: name }),
-        el("span", { class: "role-tag", text: norm(s.role) || "Other" }),
+        el("span", { class: "role-tag", text: tv(norm(s.role) || "Other") }),
         norm(s.contact) ? el("span", { class: "entry-meta", text: norm(s.contact) }) : null,
       ]);
       const row = el("div", { class: "entry" }, [
         main,
         canWrite() && s.id
-          ? deleteButton("stakeholders:" + s.id, "Remove", "Confirm remove", "Remove " + name,
+          ? deleteButton("stakeholders:" + s.id, "Remove", "Confirm remove", t("Remove {name}", { name }),
               () => state.db.collection("stakeholders").doc(s.id).delete())
           : null,
         norm(s.notes) ? el("p", { class: "entry-notes", text: norm(s.notes) }) : null,
@@ -975,11 +1000,14 @@
     }
   }
 
-  function writeErrorText(e, verb) {
+  // Returns an English message key; callers pass it through t().
+  function writeError(e, verb) {
     const code = e && e.code;
     if (code === "invalid_argument" && state.mode === "live") {
       setReadOnly();
-      return "You have view-only access to this page, so you can't " + verb + " entries. Ask the page owner for Contributor access.";
+      return verb === "remove"
+        ? "You have view-only access to this page, so you can't remove entries. Ask the page owner for Contributor access."
+        : "You have view-only access to this page, so you can't save entries. Ask the page owner for Contributor access.";
     }
     if (code === "quota_exceeded" && state.mode === "local") return "This browser's storage is full, so this couldn't be saved. Export the data as CSV, then clear old records.";
     if (code === "quota_exceeded") return "The ledger's storage is full, so this couldn't be saved. Export the data, then ask the page owner to clear old records.";
@@ -987,7 +1015,7 @@
     if (code === "revoked" || code === "not_granted" || code === "capability_disabled" || code === "capability_removed") {
       return "This page lost its connection to the ledger. Reload the page to reconnect.";
     }
-    return "Couldn't " + verb + " just now. Check your connection and try again.";
+    return verb === "remove" ? "Couldn't remove just now. Check your connection and try again." : "Couldn't save just now. Check your connection and try again.";
   }
 
   const FORMS = ["donation", "item", "stakeholder", "session", "feedback", "handover"];
@@ -1005,13 +1033,22 @@
     refreshLists();
   }
 
-  const statusTimers = new WeakMap();
-  function setStatus(node, text, kind, autoClear) {
-    clearTimeout(statusTimers.get(node));
-    node.textContent = text;
-    node.className = "form-status" + (kind ? " " + kind : "");
-    if (autoClear) statusTimers.set(node, setTimeout(() => { node.textContent = ""; node.className = "form-status"; }, 5000));
+  // A message is an English key, { key, vars } (vars may be a function, re-read on each draw), or a list of them.
+  function msgText(m) {
+    if (Array.isArray(m)) return m.map(msgText).filter(Boolean).join(" ");
+    if (m && typeof m === "object") return t(m.key, typeof m.vars === "function" ? m.vars() : m.vars);
+    return m ? t(m) : "";
   }
+  const statusTimers = new WeakMap();
+  const statusMsgs = new Map();
+  function setStatus(node, msg, kind, autoClear) {
+    clearTimeout(statusTimers.get(node));
+    statusMsgs.set(node, msg);
+    node.textContent = msgText(msg);
+    node.className = "form-status" + (kind ? " " + kind : "");
+    if (autoClear) statusTimers.set(node, setTimeout(() => { statusMsgs.delete(node); node.textContent = ""; node.className = "form-status"; }, 5000));
+  }
+  function redrawStatuses() { statusMsgs.forEach((m, node) => { node.textContent = msgText(m); }); }
 
   // Marks fields invalid, focuses the first one, and reports the message. Returns true when there were problems.
   function reportInvalid(statusNode, problems) {
@@ -1019,7 +1056,7 @@
     problems.forEach((p) => p.field && p.field.setAttribute("aria-invalid", "true"));
     const first = problems.find((p) => p.field);
     if (first) first.field.focus();
-    setStatus(statusNode, problems.map((p) => p.msg).filter(Boolean).join(" "), "err");
+    setStatus(statusNode, problems.map((p) => p.msg).filter(Boolean), "err");
     return true;
   }
   function clearInvalid(form) { form.querySelectorAll('[aria-invalid="true"]').forEach((n) => n.removeAttribute("aria-invalid")); }
@@ -1042,7 +1079,7 @@
       setStatus(statusNode, okText, "ok", true);
       onDone();
     } catch (e) {
-      setStatus(statusNode, writeErrorText(e, "save"), "err");
+      setStatus(statusNode, writeError(e, "save"), "err");
     } finally {
       if (canWrite()) btn.disabled = false;
     }
@@ -1083,7 +1120,7 @@
     document.querySelectorAll("#fabric-rows .fabric-kg").forEach((i) => { const v = parseFloat(i.value); if (v > 0) total += v; });
     const out = $("fabric-total");
     clear(out);
-    if (total > 0) out.append("Total ", el("strong", { text: fmt(total, 1) + " kg" }));
+    if (total > 0) out.append(t("Total "), el("strong", { text: fmt(total, 1) + " kg" }));
   }
 
   // ---------- forms ----------
@@ -1129,7 +1166,7 @@
         kg: Math.round(fabrics.reduce((s, f) => s + f.kg, 0) * 100) / 100,
         createdAt: Date.now(),
       };
-      save(dForm, dStatus, "donations", payload, "Logged " + fmt(payload.kg, 1) + " kg. Thank you!", () => {
+      save(dForm, dStatus, "donations", payload, { key: "Logged {kg} kg. Thank you!", vars: { kg: fmt(payload.kg, 1) } }, () => {
         dForm.reset();
         $("d-date").value = date;              // stewards often log several drop-offs from the same day
         clear($("fabric-rows"));
@@ -1159,7 +1196,7 @@
       if (reportInvalid(iStatus, problems)) return;
       const payload = { date, itemType, quantity: qty, destination, madeBy: norm($("i-maker").value), createdAt: Date.now() };
       if (destination === "Sold") payload.saleAmount = Math.round(amount * 100) / 100;
-      save(iForm, iStatus, "items", payload, "Logged " + qty + "× " + itemType.toLowerCase() + ". Nice work!", () => {
+      save(iForm, iStatus, "items", payload, { key: "Logged {qty}× {type}. Nice work!", vars: () => ({ qty, type: tv(itemType).toLowerCase() }) }, () => {
         iForm.reset();
         $("i-date").value = date;
         amountField.hidden = true;
@@ -1178,7 +1215,7 @@
       if (!role) problems.push({ field: $("s-role"), msg: "Pick a role." });
       if (reportInvalid(sStatus, problems)) return;
       const payload = { name, role, contact: norm($("s-contact").value), notes: norm($("s-notes").value), createdAt: Date.now() };
-      save(sForm, sStatus, "stakeholders", payload, "Added " + name + ".", () => sForm.reset());
+      save(sForm, sStatus, "stakeholders", payload, { key: "Added {name}.", vars: { name } }, () => sForm.reset());
     });
 
     // Session
@@ -1256,7 +1293,7 @@
         $("h-date").value = date;
         hAmountField.hidden = true;
       } catch (e) {
-        setStatus(hStatus, writeErrorText(e, "save"), "err");
+        setStatus(hStatus, writeError(e, "save"), "err");
       } finally {
         if (canWrite()) btn.disabled = false;
       }
@@ -1366,8 +1403,18 @@
     if (state.mode !== "demo") connect(state.base.db, state.base.mode);   // a demo already running keeps going
   }
 
+  // ---------- language switch: redraw everything the script wrote ----------
+  function onLangChange() {
+    updateSync();
+    labelDemo();
+    redrawStatuses();
+    keepFocus(renderAll);
+    updateFabricTotal();
+  }
+
   // ---------- start ----------
   function start() {
+    document.addEventListener("langchange", onLangChange);
     initTabs();
     initTips();
     initExportMenu();

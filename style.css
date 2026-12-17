@@ -69,6 +69,40 @@ button { font: inherit; }
   border-top: 2px dashed rgb(255 255 255 / .28);
 }
 .eyebrow { margin: 0 0 .35rem; font-size: .9rem; font-weight: 500; opacity: .85; }
+.band-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: .35rem;
+}
+.band-top .eyebrow { margin: 0; }
+.lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px dashed rgb(255 255 255 / .4);
+  border-radius: 999px;
+}
+.lang-switch button {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--band-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  padding: .35rem .8rem;
+  min-height: 32px;
+  cursor: pointer;
+  opacity: .8;
+  transition: background-color .15s, color .15s, opacity .15s;
+}
+.lang-switch button:hover { opacity: 1; }
+.lang-switch button[aria-pressed="true"] {
+  background: var(--band-ink);
+  color: var(--band);
+  opacity: 1;
+}
 .band h1 {
   margin: 0 0 .5rem;
   font-size: clamp(2rem, 5vw, 3rem);

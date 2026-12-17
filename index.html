@@ -17,41 +17,47 @@
 
 <header class="band">
   <div class="wrap band-inner">
-    <p class="eyebrow">Desa Mentari &middot; Block 6</p>
-    <h1>Thread &amp; Thrift Ledger</h1>
-    <p class="tagline">Tracking fabric saved from the bin, one drop-off and one stitch at a time.</p>
+    <div class="band-top">
+      <p class="eyebrow" data-i18n>Desa Mentari &middot; Block 6</p>
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="ms" lang="ms" aria-pressed="false">Bahasa Melayu</button>
+      </div>
+    </div>
+    <h1 data-i18n>Thread &amp; Thrift Ledger</h1>
+    <p class="tagline" data-i18n>Tracking fabric saved from the bin, one drop-off and one stitch at a time.</p>
   </div>
 </header>
 
 <div class="wrap">
 
-  <nav class="tabs" role="tablist" aria-label="Sections">
-    <button class="tab" id="tab-dashboard" data-tab="dashboard" role="tab" aria-controls="dashboard" aria-selected="true">Dashboard</button>
-    <button class="tab" id="tab-log-donation" data-tab="log-donation" role="tab" aria-controls="log-donation" aria-selected="false" tabindex="-1">Log a drop-off</button>
-    <button class="tab" id="tab-log-item" data-tab="log-item" role="tab" aria-controls="log-item" aria-selected="false" tabindex="-1">Log a finished item</button>
-    <button class="tab" id="tab-log-session" data-tab="log-session" role="tab" aria-controls="log-session" aria-selected="false" tabindex="-1">Log a session</button>
-    <button class="tab" id="tab-feedback" data-tab="feedback" role="tab" aria-controls="feedback" aria-selected="false" tabindex="-1">Feedback</button>
-    <button class="tab" id="tab-donors" data-tab="donors" role="tab" aria-controls="donors" aria-selected="false" tabindex="-1">Donors &amp; participants</button>
-    <button class="tab" id="tab-stakeholders" data-tab="stakeholders" role="tab" aria-controls="stakeholders" aria-selected="false" tabindex="-1">Stakeholders</button>
+  <nav class="tabs" role="tablist" aria-label="Sections" data-i18n-attr="aria-label">
+    <button class="tab" id="tab-dashboard" data-tab="dashboard" role="tab" aria-controls="dashboard" aria-selected="true" data-i18n>Dashboard</button>
+    <button class="tab" id="tab-log-donation" data-tab="log-donation" role="tab" aria-controls="log-donation" aria-selected="false" tabindex="-1" data-i18n>Log a drop-off</button>
+    <button class="tab" id="tab-log-item" data-tab="log-item" role="tab" aria-controls="log-item" aria-selected="false" tabindex="-1" data-i18n>Log a finished item</button>
+    <button class="tab" id="tab-log-session" data-tab="log-session" role="tab" aria-controls="log-session" aria-selected="false" tabindex="-1" data-i18n>Log a session</button>
+    <button class="tab" id="tab-feedback" data-tab="feedback" role="tab" aria-controls="feedback" aria-selected="false" tabindex="-1" data-i18n>Feedback</button>
+    <button class="tab" id="tab-donors" data-tab="donors" role="tab" aria-controls="donors" aria-selected="false" tabindex="-1" data-i18n>Donors &amp; participants</button>
+    <button class="tab" id="tab-stakeholders" data-tab="stakeholders" role="tab" aria-controls="stakeholders" aria-selected="false" tabindex="-1" data-i18n>Stakeholders</button>
   </nav>
 
   <div class="toolbar">
     <span class="sync" id="sync" data-state="connecting"><span class="sync-dot" aria-hidden="true"></span><span id="sync-text">Connecting&hellip;</span></span>
     <div class="toolbar-actions">
       <div class="export-wrap">
-        <button type="button" class="btn-ghost" id="export-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu">Export CSV <span aria-hidden="true">&#9662;</span></button>
+        <button type="button" class="btn-ghost" id="export-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu"><span data-i18n>Export CSV</span> <span aria-hidden="true">&#9662;</span></button>
         <div class="export-menu" id="export-menu" hidden>
-          <button type="button" data-export="donations">Drop-offs</button>
-          <button type="button" data-export="items">Finished items</button>
-          <button type="button" data-export="sales">Sales</button>
-          <button type="button" data-export="sessions">Sessions</button>
-          <button type="button" data-export="feedback">Feedback</button>
+          <button type="button" data-export="donations" data-i18n>Drop-offs</button>
+          <button type="button" data-export="items" data-i18n>Finished items</button>
+          <button type="button" data-export="sales" data-i18n>Sales</button>
+          <button type="button" data-export="sessions" data-i18n>Sessions</button>
+          <button type="button" data-export="feedback" data-i18n>Feedback</button>
         </div>
       </div>
       <button type="button" class="btn-ghost" id="demo-toggle" aria-pressed="false"><span aria-hidden="true">&#9654;</span> Demo mode</button>
     </div>
   </div>
-  <p class="demo-banner" id="demo-banner" hidden>Demo mode: every tab is showing sample data in a temporary copy, with new activity every few seconds. Try any form; nothing is saved, and your real records come back when you stop the demo.</p>
+  <p class="demo-banner" id="demo-banner" hidden data-i18n>Demo mode: every tab is showing sample data in a temporary copy, with new activity every few seconds. Try any form; nothing is saved, and your real records come back when you stop the demo.</p>
 
   <main class="content">
 
@@ -59,54 +65,54 @@
     <section id="dashboard" class="view" role="tabpanel" aria-labelledby="tab-dashboard" data-view>
       <div class="stat-row">
         <div class="stat-tile">
-          <span class="stat-label">Fabric diverted</span>
+          <span class="stat-label" data-i18n>Fabric diverted</span>
           <span class="stat-value" id="stat-kg">&mdash;</span>
-          <span class="stat-unit">kilograms</span>
+          <span class="stat-unit" data-i18n>kilograms</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">Items made</span>
+          <span class="stat-label" data-i18n>Items made</span>
           <span class="stat-value" id="stat-items">&mdash;</span>
-          <span class="stat-unit">tote bags, rags &amp; more</span>
+          <span class="stat-unit" data-i18n>tote bags, rags &amp; more</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">Blocks taking part</span>
+          <span class="stat-label" data-i18n>Blocks taking part</span>
           <span class="stat-value" id="stat-blocks">&mdash;</span>
-          <span class="stat-unit">distinct blocks logged</span>
+          <span class="stat-unit" data-i18n>distinct blocks logged</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">Sessions run</span>
+          <span class="stat-label" data-i18n>Sessions run</span>
           <span class="stat-value" id="stat-sessions">&mdash;</span>
-          <span class="stat-unit">sessions logged</span>
+          <span class="stat-unit" data-i18n>sessions logged</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">CO&#8322; saved
-            <button type="button" class="info" aria-label="How CO2 saved is estimated" aria-describedby="tip-co2">i</button>
+          <span class="stat-label"><span data-i18n>CO&#8322; saved</span>
+            <button type="button" class="info" aria-label="How CO2 saved is estimated" aria-describedby="tip-co2" data-i18n-attr="aria-label">i</button>
           </span>
-          <span class="tip" id="tip-co2" role="tooltip">Estimated at 3.2&nbsp;kg CO&#8322;e avoided per kg of textile diverted from landfill and reused. This is a conservative figure: published studies range from about 3 to 25&nbsp;kg CO&#8322;e per kg (Moazzem et al., 2020, <i>Resources, Conservation and Recycling</i>; INTEXTER/UPC, 2022). Treat it as illustrative, not audited.</span>
+          <span class="tip" id="tip-co2" role="tooltip" data-i18n-html>Estimated at 3.2&nbsp;kg CO&#8322;e avoided per kg of textile diverted from landfill and reused. This is a conservative figure: published studies range from about 3 to 25&nbsp;kg CO&#8322;e per kg (Moazzem et al., 2020, <i>Resources, Conservation and Recycling</i>; INTEXTER/UPC, 2022). Treat it as illustrative, not audited.</span>
           <span class="stat-value" id="stat-co2">&mdash;</span>
-          <span class="stat-unit">kg CO&#8322;e, estimated</span>
+          <span class="stat-unit" data-i18n>kg CO&#8322;e, estimated</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">Sustainability index
-            <button type="button" class="info" aria-label="How the sustainability index is scored" aria-describedby="tip-index">i</button>
+          <span class="stat-label"><span data-i18n>Sustainability index</span>
+            <button type="button" class="info" aria-label="How the sustainability index is scored" aria-describedby="tip-index" data-i18n-attr="aria-label">i</button>
           </span>
-          <span class="tip" id="tip-index" role="tooltip">Scored out of 100 for this calendar month: 40 points for kg collected, 30 for items made, and 15 each for participants and volunteers at the month's best-attended session. The first month with a session aims for 20&nbsp;kg, 24 items and 12 of each; later months 15&nbsp;kg, 18 items and 8 of each. Weight and attendance targets come from the Project Plan; item targets apply its output ratio of 30 items per 25&nbsp;kg. In demo mode it scores the sample data.</span>
+          <span class="tip" id="tip-index" role="tooltip" data-i18n-html>Scored out of 100 for this calendar month: 40 points for kg collected, 30 for items made, and 15 each for participants and volunteers at the month's best-attended session. The first month with a session aims for 20&nbsp;kg, 24 items and 12 of each; later months 15&nbsp;kg, 18 items and 8 of each. Weight and attendance targets come from the Project Plan; item targets apply its output ratio of 30 items per 25&nbsp;kg. In demo mode it scores the sample data.</span>
           <span class="stat-value" id="stat-index">&mdash;</span>
           <div class="meter" aria-hidden="true"><span id="index-fill"></span></div>
-          <span class="stat-unit">out of 100, this month</span>
+          <span class="stat-unit" data-i18n>out of 100, this month</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">Fabric reused</span>
+          <span class="stat-label" data-i18n>Fabric reused</span>
           <span class="stat-value" id="stat-reuse">&mdash;</span>
-          <span class="stat-unit" id="stat-reuse-unit">target: at least 70%</span>
+          <span class="stat-unit" id="stat-reuse-unit" data-i18n>target: at least 70%</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">Latest attendance</span>
+          <span class="stat-label" data-i18n>Latest attendance</span>
           <span class="stat-value" id="stat-people">&mdash;</span>
           <span class="stat-unit" id="stat-people-unit">participants + volunteers</span>
         </div>
         <div class="stat-tile">
-          <span class="stat-label">Satisfaction</span>
+          <span class="stat-label" data-i18n>Satisfaction</span>
           <span class="stat-value" id="stat-rating">&mdash;</span>
           <span class="stat-unit" id="stat-rating-unit">average after a session, out of 5</span>
         </div>
@@ -114,16 +120,16 @@
 
       <div class="grid-3">
         <div class="panel">
-          <h2>Fabric collected by month</h2>
+          <h2 data-i18n>Fabric collected by month</h2>
           <div id="trend-chart" class="chart-wrap"></div>
           <p class="chart-note" id="trend-note"></p>
         </div>
         <div class="panel">
-          <h2>What we've made</h2>
+          <h2 data-i18n>What we've made</h2>
           <div id="items-breakdown" class="bars"></div>
         </div>
         <div class="panel">
-          <h2>Sales by week</h2>
+          <h2 data-i18n>Sales by week</h2>
           <div id="sales-chart" class="chart-wrap"></div>
           <p class="chart-note" id="sales-note"></p>
         </div>
@@ -131,12 +137,12 @@
 
       <div class="grid-2">
         <div class="panel">
-          <h2>Recent activity</h2>
+          <h2 data-i18n>Recent activity</h2>
           <div id="activity-log" class="activity-wrap"></div>
           <button type="button" class="btn-link" id="activity-more" hidden></button>
         </div>
         <div class="panel">
-          <h2>Where items went</h2>
+          <h2 data-i18n>Where items went</h2>
           <div id="dest-breakdown" class="bars"></div>
         </div>
       </div>
@@ -146,41 +152,41 @@
     <section id="log-donation" class="view" role="tabpanel" aria-labelledby="tab-log-donation" data-view hidden>
       <div class="split">
       <div class="panel form-panel">
-        <h2>Log a fabric drop-off</h2>
-        <p class="form-hint">For data stewards logging what residents bring in. Add a row for each fabric type in this drop-off.</p>
+        <h2 data-i18n>Log a fabric drop-off</h2>
+        <p class="form-hint" data-i18n>For data stewards logging what residents bring in. Add a row for each fabric type in this drop-off.</p>
         <form id="donation-form" novalidate autocomplete="off">
           <div class="field">
-            <label for="d-date">Date</label>
+            <label for="d-date" data-i18n>Date</label>
             <input type="date" id="d-date" required>
           </div>
           <div class="field">
-            <label for="d-block">Block <span class="optional">(optional)</span></label>
-            <input type="text" id="d-block" list="blocks-list" placeholder="e.g. Block 6" maxlength="40">
+            <label for="d-block"><span data-i18n>Block</span> <span class="optional" data-i18n>(optional)</span></label>
+            <input type="text" id="d-block" list="blocks-list" placeholder="e.g. Block 6" maxlength="40" data-i18n-attr="placeholder">
           </div>
           <div class="field field-wide">
-            <label for="d-donor">Donor name <span class="optional">(optional)</span></label>
-            <input type="text" id="d-donor" list="donors-list" placeholder="e.g. Mrs. Lim" maxlength="80">
+            <label for="d-donor"><span data-i18n>Donor name</span> <span class="optional" data-i18n>(optional)</span></label>
+            <input type="text" id="d-donor" list="donors-list" placeholder="e.g. Mrs. Lim" maxlength="80" data-i18n-attr="placeholder">
           </div>
 
           <fieldset class="field field-wide">
-            <legend>Fabric types &amp; weight</legend>
+            <legend data-i18n>Fabric types &amp; weight</legend>
             <div id="fabric-rows" class="fabric-rows"></div>
             <div class="fabric-foot">
-              <button type="button" class="btn-ghost" id="add-fabric-row">+ Add another fabric type</button>
+              <button type="button" class="btn-ghost" id="add-fabric-row" data-i18n>+ Add another fabric type</button>
               <span class="fabric-total" id="fabric-total" aria-live="polite"></span>
             </div>
           </fieldset>
 
           <div class="field field-wide">
-            <label for="d-notes">Notes <span class="optional">(optional)</span></label>
-            <textarea id="d-notes" rows="2" placeholder="Condition, anything worth noting" maxlength="500"></textarea>
+            <label for="d-notes"><span data-i18n>Notes</span> <span class="optional" data-i18n>(optional)</span></label>
+            <textarea id="d-notes" rows="2" placeholder="Condition, anything worth noting" maxlength="500" data-i18n-attr="placeholder"></textarea>
           </div>
-          <button type="submit" class="btn-primary">Log drop-off</button>
+          <button type="submit" class="btn-primary" data-i18n>Log drop-off</button>
           <p class="form-status" id="donation-status" role="status"></p>
         </form>
       </div>
       <div class="panel">
-        <h2>Recent drop-offs</h2>
+        <h2 data-i18n>Recent drop-offs</h2>
         <p class="list-summary" id="donation-summary"></p>
         <div id="donation-list" class="row-list"></div>
       </div>
@@ -192,91 +198,91 @@
       <div class="split">
       <div class="stack">
       <div class="panel form-panel">
-        <h2>Log a finished item</h2>
-        <p class="form-hint">Record what came out of a sewing session.</p>
+        <h2 data-i18n>Log a finished item</h2>
+        <p class="form-hint" data-i18n>Record what came out of a sewing session.</p>
         <form id="item-form" novalidate autocomplete="off">
           <div class="field">
-            <label for="i-date">Date</label>
+            <label for="i-date" data-i18n>Date</label>
             <input type="date" id="i-date" required>
           </div>
           <div class="field">
-            <label for="i-type">Item type</label>
+            <label for="i-type" data-i18n>Item type</label>
             <select id="i-type" required>
-              <option value="">Choose one&hellip;</option>
-              <option>Tote bag</option>
-              <option>Cleaning rag</option>
-              <option>Cushion cover</option>
-              <option>Table sheet</option>
-              <option>Coin pouch</option>
-              <option>Patchwork blanket</option>
-              <option>Kids' clothing</option>
-              <option>Other</option>
+              <option value="" data-i18n>Choose one&hellip;</option>
+              <option value="Tote bag" data-i18n>Tote bag</option>
+              <option value="Cleaning rag" data-i18n>Cleaning rag</option>
+              <option value="Cushion cover" data-i18n>Cushion cover</option>
+              <option value="Table sheet" data-i18n>Table sheet</option>
+              <option value="Coin pouch" data-i18n>Coin pouch</option>
+              <option value="Patchwork blanket" data-i18n>Patchwork blanket</option>
+              <option value="Kids' clothing" data-i18n>Kids' clothing</option>
+              <option value="Other" data-i18n>Other</option>
             </select>
           </div>
           <div class="field">
-            <label for="i-qty">Quantity</label>
+            <label for="i-qty" data-i18n>Quantity</label>
             <input type="number" id="i-qty" min="1" max="10000" step="1" inputmode="numeric" placeholder="e.g. 4" required>
           </div>
           <div class="field">
-            <label for="i-dest">Where it went</label>
+            <label for="i-dest" data-i18n>Where it went</label>
             <select id="i-dest" required>
-              <option value="">Choose one&hellip;</option>
-              <option>Returned to donor</option>
-              <option>Family in need</option>
-              <option>Local shop</option>
-              <option>Sold</option>
-              <option>Still with us</option>
+              <option value="" data-i18n>Choose one&hellip;</option>
+              <option value="Returned to donor" data-i18n>Returned to donor</option>
+              <option value="Family in need" data-i18n>Family in need</option>
+              <option value="Local shop" data-i18n>Local shop</option>
+              <option value="Sold" data-i18n>Sold</option>
+              <option value="Still with us" data-i18n>Still with us</option>
             </select>
           </div>
           <div class="field" id="i-amount-field" hidden>
-            <label for="i-amount">Sale amount (RM)</label>
+            <label for="i-amount" data-i18n>Sale amount (RM)</label>
             <input type="number" id="i-amount" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 12">
           </div>
           <div class="field field-wide">
-            <label for="i-maker">Made by <span class="optional">(optional)</span></label>
-            <input type="text" id="i-maker" list="makers-list" placeholder="e.g. Pak Karim's sewing group" maxlength="80">
+            <label for="i-maker"><span data-i18n>Made by</span> <span class="optional" data-i18n>(optional)</span></label>
+            <input type="text" id="i-maker" list="makers-list" placeholder="e.g. Pak Karim's sewing group" maxlength="80" data-i18n-attr="placeholder">
           </div>
-          <button type="submit" class="btn-primary">Log item</button>
+          <button type="submit" class="btn-primary" data-i18n>Log item</button>
           <p class="form-status" id="item-status" role="status"></p>
         </form>
       </div>
       <div class="panel form-panel panel-follow">
-        <h2>Hand over stock</h2>
-        <p class="form-hint">Move items marked &ldquo;Still with us&rdquo; to where they went.</p>
+        <h2 data-i18n>Hand over stock</h2>
+        <p class="form-hint" data-i18n>Move items marked &ldquo;Still with us&rdquo; to where they went.</p>
         <form id="handover-form" novalidate autocomplete="off">
           <div class="field field-wide">
-            <label for="h-item">Item in stock</label>
+            <label for="h-item" data-i18n>Item in stock</label>
             <select id="h-item" required></select>
           </div>
           <div class="field">
-            <label for="h-date">Date handed over</label>
+            <label for="h-date" data-i18n>Date handed over</label>
             <input type="date" id="h-date" required>
           </div>
           <div class="field">
-            <label for="h-qty">Quantity</label>
+            <label for="h-qty" data-i18n>Quantity</label>
             <input type="number" id="h-qty" min="1" step="1" inputmode="numeric" required>
           </div>
           <div class="field">
-            <label for="h-dest">Where it went</label>
+            <label for="h-dest" data-i18n>Where it went</label>
             <select id="h-dest" required>
-              <option value="">Choose one&hellip;</option>
-              <option>Returned to donor</option>
-              <option>Family in need</option>
-              <option>Local shop</option>
-              <option>Sold</option>
+              <option value="" data-i18n>Choose one&hellip;</option>
+              <option value="Returned to donor" data-i18n>Returned to donor</option>
+              <option value="Family in need" data-i18n>Family in need</option>
+              <option value="Local shop" data-i18n>Local shop</option>
+              <option value="Sold" data-i18n>Sold</option>
             </select>
           </div>
           <div class="field" id="h-amount-field" hidden>
-            <label for="h-amount">Sale amount (RM)</label>
+            <label for="h-amount" data-i18n>Sale amount (RM)</label>
             <input type="number" id="h-amount" min="0.01" step="0.01" inputmode="decimal">
           </div>
-          <button type="submit" class="btn-primary">Record hand-over</button>
+          <button type="submit" class="btn-primary" data-i18n>Record hand-over</button>
           <p class="form-status" id="handover-status" role="status"></p>
         </form>
       </div>
       </div>
       <div class="panel">
-        <h2>Recent items</h2>
+        <h2 data-i18n>Recent items</h2>
         <p class="list-summary" id="item-summary"></p>
         <div id="item-list" class="row-list"></div>
       </div>
@@ -287,35 +293,35 @@
     <section id="log-session" class="view" role="tabpanel" aria-labelledby="tab-log-session" data-view hidden>
       <div class="split">
         <div class="panel form-panel">
-          <h2>Log a session</h2>
-          <p class="form-hint">Fill this in at the end of each sewing circle: who came, and how much fabric was used.</p>
+          <h2 data-i18n>Log a session</h2>
+          <p class="form-hint" data-i18n>Fill this in at the end of each sewing circle: who came, and how much fabric was used.</p>
           <form id="session-form" novalidate autocomplete="off">
             <div class="field field-wide">
-              <label for="n-date">Date</label>
+              <label for="n-date" data-i18n>Date</label>
               <input type="date" id="n-date" required>
             </div>
             <div class="field">
-              <label for="n-participants">Resident participants</label>
+              <label for="n-participants" data-i18n>Resident participants</label>
               <input type="number" id="n-participants" min="0" max="1000" step="1" inputmode="numeric" required>
             </div>
             <div class="field">
-              <label for="n-volunteers">Volunteers</label>
+              <label for="n-volunteers" data-i18n>Volunteers</label>
               <input type="number" id="n-volunteers" min="0" max="1000" step="1" inputmode="numeric" required>
             </div>
             <div class="field field-wide">
-              <label for="n-used">Fabric used in sewing (kg)</label>
+              <label for="n-used" data-i18n>Fabric used in sewing (kg)</label>
               <input type="number" id="n-used" min="0" max="10000" step="0.1" inputmode="decimal" required>
             </div>
             <div class="field field-wide">
-              <label for="n-notes">Notes <span class="optional">(optional)</span></label>
-              <textarea id="n-notes" rows="2" maxlength="500" placeholder="What went well, what to change"></textarea>
+              <label for="n-notes"><span data-i18n>Notes</span> <span class="optional" data-i18n>(optional)</span></label>
+              <textarea id="n-notes" rows="2" maxlength="500" placeholder="What went well, what to change" data-i18n-attr="placeholder"></textarea>
             </div>
-            <button type="submit" class="btn-primary">Log session</button>
+            <button type="submit" class="btn-primary" data-i18n>Log session</button>
             <p class="form-status" id="session-status" role="status"></p>
           </form>
         </div>
         <div class="panel">
-          <h2>Sessions</h2>
+          <h2 data-i18n>Sessions</h2>
           <div id="session-list" class="row-list"></div>
         </div>
       </div>
@@ -325,52 +331,52 @@
     <section id="feedback" class="view" role="tabpanel" aria-labelledby="tab-feedback" data-view hidden>
       <div class="split">
         <div class="panel form-panel">
-          <h2>Record feedback</h2>
-          <p class="form-hint">Ask before and after a session. No names are collected.</p>
+          <h2 data-i18n>Record feedback</h2>
+          <p class="form-hint" data-i18n>Ask before and after a session. No names are collected.</p>
           <form id="feedback-form" novalidate autocomplete="off">
             <div class="field">
-              <label for="f-date">Date</label>
+              <label for="f-date" data-i18n>Date</label>
               <input type="date" id="f-date" required>
             </div>
             <div class="field">
-              <label for="f-when">When asked</label>
+              <label for="f-when" data-i18n>When asked</label>
               <select id="f-when" required>
-                <option value="">Choose one&hellip;</option>
-                <option>Before</option>
-                <option>After</option>
+                <option value="" data-i18n>Choose one&hellip;</option>
+                <option value="Before" data-i18n>Before</option>
+                <option value="After" data-i18n>After</option>
               </select>
             </div>
             <div class="field">
-              <label for="f-who">Who</label>
+              <label for="f-who" data-i18n>Who</label>
               <select id="f-who" required>
-                <option value="">Choose one&hellip;</option>
-                <option>Participant</option>
-                <option>Volunteer</option>
-                <option>Family member</option>
-                <option>Community leader</option>
+                <option value="" data-i18n>Choose one&hellip;</option>
+                <option value="Participant" data-i18n>Participant</option>
+                <option value="Volunteer" data-i18n>Volunteer</option>
+                <option value="Family member" data-i18n>Family member</option>
+                <option value="Community leader" data-i18n>Community leader</option>
               </select>
             </div>
             <div class="field">
-              <label for="f-rating">Satisfaction</label>
+              <label for="f-rating" data-i18n>Satisfaction</label>
               <select id="f-rating" required>
-                <option value="">Choose one&hellip;</option>
-                <option value="5">5 - Very happy</option>
-                <option value="4">4 - Happy</option>
-                <option value="3">3 - Okay</option>
-                <option value="2">2 - Unhappy</option>
-                <option value="1">1 - Very unhappy</option>
+                <option value="" data-i18n>Choose one&hellip;</option>
+                <option value="5" data-i18n>5 - Very happy</option>
+                <option value="4" data-i18n>4 - Happy</option>
+                <option value="3" data-i18n>3 - Okay</option>
+                <option value="2" data-i18n>2 - Unhappy</option>
+                <option value="1" data-i18n>1 - Very unhappy</option>
               </select>
             </div>
             <div class="field field-wide">
-              <label for="f-comment">Comment <span class="optional">(optional)</span></label>
+              <label for="f-comment"><span data-i18n>Comment</span> <span class="optional" data-i18n>(optional)</span></label>
               <textarea id="f-comment" rows="2" maxlength="500"></textarea>
             </div>
-            <button type="submit" class="btn-primary">Save feedback</button>
+            <button type="submit" class="btn-primary" data-i18n>Save feedback</button>
             <p class="form-status" id="feedback-status" role="status"></p>
           </form>
         </div>
         <div class="panel">
-          <h2>Responses</h2>
+          <h2 data-i18n>Responses</h2>
           <p class="list-summary" id="feedback-summary"></p>
           <div id="feedback-list" class="row-list"></div>
         </div>
@@ -380,11 +386,11 @@
     <!-- DONORS & PARTICIPANTS -->
     <section id="donors" class="view" role="tabpanel" aria-labelledby="tab-donors" data-view hidden>
       <div class="panel">
-        <h2>Donors &amp; participants</h2>
-        <p class="form-hint">Everyone who has dropped off fabric so far, built automatically from drop-off records.</p>
+        <h2 data-i18n>Donors &amp; participants</h2>
+        <p class="form-hint" data-i18n>Everyone who has dropped off fabric so far, built automatically from drop-off records.</p>
         <div class="list-head">
-          <label class="sr-only" for="donor-search">Search donors</label>
-          <input type="search" id="donor-search" class="search-input" placeholder="Search by name or block&hellip;" autocomplete="off">
+          <label class="sr-only" for="donor-search" data-i18n>Search donors</label>
+          <input type="search" id="donor-search" class="search-input" placeholder="Search by name or block&hellip;" autocomplete="off" data-i18n-attr="placeholder">
           <span class="list-summary" id="donor-summary" aria-live="polite"></span>
         </div>
         <div id="donor-list" class="row-list"></div>
@@ -395,38 +401,38 @@
     <section id="stakeholders" class="view" role="tabpanel" aria-labelledby="tab-stakeholders" data-view hidden>
       <div class="split">
         <div class="panel form-panel">
-          <h2>Add a stakeholder</h2>
-          <p class="form-hint">Community leaders, management contacts, shop partners: anyone coordinating the programme.</p>
+          <h2 data-i18n>Add a stakeholder</h2>
+          <p class="form-hint" data-i18n>Community leaders, management contacts, shop partners: anyone coordinating the programme.</p>
           <form id="stakeholder-form" novalidate autocomplete="off">
             <div class="field">
-              <label for="s-name">Name</label>
+              <label for="s-name" data-i18n>Name</label>
               <input type="text" id="s-name" required maxlength="80">
             </div>
             <div class="field">
-              <label for="s-role">Role</label>
+              <label for="s-role" data-i18n>Role</label>
               <select id="s-role" required>
-                <option value="">Choose one&hellip;</option>
-                <option>Community Leader</option>
-                <option>Building Management</option>
-                <option>Shop Partner</option>
-                <option>Volunteer Coordinator</option>
-                <option>Other</option>
+                <option value="" data-i18n>Choose one&hellip;</option>
+                <option value="Community Leader" data-i18n>Community Leader</option>
+                <option value="Building Management" data-i18n>Building Management</option>
+                <option value="Shop Partner" data-i18n>Shop Partner</option>
+                <option value="Volunteer Coordinator" data-i18n>Volunteer Coordinator</option>
+                <option value="Other" data-i18n>Other</option>
               </select>
             </div>
             <div class="field field-wide">
-              <label for="s-contact">Contact <span class="optional">(optional)</span></label>
-              <input type="text" id="s-contact" placeholder="Phone / WhatsApp" maxlength="80">
+              <label for="s-contact"><span data-i18n>Contact</span> <span class="optional" data-i18n>(optional)</span></label>
+              <input type="text" id="s-contact" placeholder="Phone / WhatsApp" maxlength="80" data-i18n-attr="placeholder">
             </div>
             <div class="field field-wide">
-              <label for="s-notes">Notes <span class="optional">(optional)</span></label>
-              <input type="text" id="s-notes" placeholder="e.g. Approves ground floor space bookings" maxlength="200">
+              <label for="s-notes"><span data-i18n>Notes</span> <span class="optional" data-i18n>(optional)</span></label>
+              <input type="text" id="s-notes" placeholder="e.g. Approves ground floor space bookings" maxlength="200" data-i18n-attr="placeholder">
             </div>
-            <button type="submit" class="btn-primary">Add stakeholder</button>
+            <button type="submit" class="btn-primary" data-i18n>Add stakeholder</button>
             <p class="form-status" id="stakeholder-status" role="status"></p>
           </form>
         </div>
         <div class="panel">
-          <h2>Directory</h2>
+          <h2 data-i18n>Directory</h2>
           <div id="stakeholder-list" class="row-list"></div>
         </div>
       </div>
@@ -435,7 +441,7 @@
   </main>
 
   <footer class="footer">
-    <p>Thread &amp; Thrift &middot; Theme 6: Waste-to-Community Value &middot; Sunway University community service</p>
+    <p data-i18n>Thread &amp; Thrift &middot; Theme 6: Waste-to-Community Value &middot; Sunway University community service</p>
   </footer>
 
 </div>
@@ -448,25 +454,26 @@
 
 <template id="fabric-row-template">
   <div class="fabric-row">
-    <select class="fabric-type" aria-label="Fabric type">
-      <option value="">Fabric type&hellip;</option>
-      <option>Cotton</option>
-      <option>Denim</option>
-      <option>Polyester / synthetic blend</option>
-      <option>Linen</option>
-      <option>Wool</option>
-      <option>Silk / satin</option>
-      <option>Mixed or unsorted</option>
-      <option>Other</option>
+    <select class="fabric-type" aria-label="Fabric type" data-i18n-attr="aria-label">
+      <option value="" data-i18n>Fabric type&hellip;</option>
+      <option value="Cotton" data-i18n>Cotton</option>
+      <option value="Denim" data-i18n>Denim</option>
+      <option value="Polyester / synthetic blend" data-i18n>Polyester / synthetic blend</option>
+      <option value="Linen" data-i18n>Linen</option>
+      <option value="Wool" data-i18n>Wool</option>
+      <option value="Silk / satin" data-i18n>Silk / satin</option>
+      <option value="Mixed or unsorted" data-i18n>Mixed or unsorted</option>
+      <option value="Other" data-i18n>Other</option>
     </select>
     <div class="kg-input">
-      <input type="number" class="fabric-kg" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="0.0" aria-label="Weight in kilograms">
-      <span aria-hidden="true">kg</span>
+      <input type="number" class="fabric-kg" step="0.1" min="0.1" max="1000" inputmode="decimal" placeholder="0.0" aria-label="Weight in kilograms" data-i18n-attr="aria-label">
+      <span aria-hidden="true" data-i18n>kg</span>
     </div>
-    <button type="button" class="btn-remove-row" aria-label="Remove this fabric row">&times;</button>
+    <button type="button" class="btn-remove-row" aria-label="Remove this fabric row" data-i18n-attr="aria-label">&times;</button>
   </div>
 </template>
 
+<script src="i18n.js"></script>
 <script src="db.js"></script>
 <script src="demo-data.js"></script>
 <script src="app.js"></script>
