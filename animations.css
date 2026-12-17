@@ -1,0 +1,178 @@
+/* Thread & Thrift Ledger: playful motion.
+   Pairs with animations.js. The reduced-motion rule at the end of style.css
+   switches all of this off for viewers who ask for less motion. */
+
+:root {
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --out:    cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ---------- Header: lines rise in, then a needle sews the hem ---------- */
+.band .eyebrow, .band h1, .band .tagline { animation: rise .7s var(--spring) both; }
+.band h1 { animation-delay: .07s; }
+.band .tagline { animation-delay: .14s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+.band.sewing::after { animation: hem-sew 1.5s .25s cubic-bezier(.45, .05, .55, .95) both; }
+@keyframes hem-sew {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+.needle {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  z-index: 2;
+  transform: translateX(-100%);
+  pointer-events: none;
+  line-height: 0;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .35));
+}
+.needle svg { display: block; overflow: visible; }
+.needle .steel  { fill: #E9EEF1; }
+.needle .eye    { fill: var(--band); }
+.needle .thread { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; }
+
+/* ---------- Tabs: a pill that stretches across to the chosen tab ---------- */
+.tabs.has-pill { position: relative; }
+.tab-pill {
+  position: absolute;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
+  pointer-events: none;
+}
+.tabs.has-pill .tab {
+  position: relative;
+  z-index: 1;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  transition: color .25s .05s, border-color .15s, transform .15s var(--spring);
+}
+.tabs.has-pill .tab[aria-selected="true"] { background: transparent; border-color: transparent; }
+.tab:active { transform: scale(.94); }
+
+/* ---------- Toolbar ---------- */
+.sync-dot { position: relative; }
+.sync[data-state="live"] .sync-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--good);
+  animation: ping 2.4s ease-out infinite;
+}
+.sync[data-state="connecting"] .sync-dot { animation: blink .9s ease-in-out infinite alternate; }
+@keyframes ping { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(3); opacity: 0; } }
+@keyframes blink { to { opacity: .3; } }
+
+.btn-ghost { transition: color .15s, border-color .15s, transform .15s var(--spring); }
+.btn-ghost:active:not(:disabled) { transform: scale(.94); }
+#demo-toggle[aria-pressed="true"] { animation: glow 1.4s ease-in-out infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 32%, transparent); } }
+
+.export-menu { animation: pop-down .28s var(--spring); transform-origin: top right; }
+.demo-banner { animation: pop-down .4s var(--spring); transform-origin: top center; }
+@keyframes pop-down { from { opacity: 0; transform: translateY(-6px) scale(.95); } }
+
+/* ---------- Stat tiles ---------- */
+.stat-tile { transition: transform .35s var(--spring), box-shadow .35s, border-color .3s; }
+.stat-tile:hover {
+  transform: translateY(-4px) rotate(-.5deg);
+  box-shadow: 0 10px 22px rgb(0 0 0 / .12);
+  z-index: 5;
+}
+.stat-tile:nth-child(even):hover { transform: translateY(-4px) rotate(.5deg); }
+.stat-tile:focus-within,
+.stat-tile:has(.info[aria-expanded="true"]) { z-index: 5; }
+
+/* while animations.js sews the border on, the real border steps aside */
+.stat-tile.sewing { border-color: transparent; }
+.stitch-svg { position: absolute; left: -2px; top: -2px; pointer-events: none; overflow: visible; }
+.stitch-line { fill: none; stroke: var(--stitch); stroke-width: 2; stroke-dasharray: 6 5; }
+
+.stat-tile.bump { animation: tile-bump .6s var(--spring); }
+.stat-tile.bump .stat-value { animation: value-flash 1s ease-out; }
+@keyframes tile-bump {
+  35% { transform: scale(1.045) rotate(-.6deg); border-color: var(--gold); }
+}
+@keyframes value-flash { 0%, 30% { color: var(--gold-text); } }
+
+.info { transition: transform .2s var(--spring); }
+.info:hover { animation: wiggle .5s ease-in-out; }
+@keyframes wiggle {
+  25% { transform: rotate(-14deg); }
+  50% { transform: rotate(10deg) scale(1.12); }
+  75% { transform: rotate(-6deg); }
+}
+.tip { animation: tip-pop .28s var(--spring); transform-origin: 12px 0; }
+@keyframes tip-pop { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+
+.meter span { position: relative; overflow: hidden; transition: width 1s var(--spring); }
+.meter span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .5) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: sheen 2.8s ease-in-out 1.6s infinite;
+}
+@keyframes sheen { 55%, 100% { transform: translateX(100%); } }
+
+/* ---------- Charts ---------- */
+.chart-bar { transform-box: fill-box; transform-origin: 50% 100%; transition: filter .15s; }
+.chart-bar:hover { filter: brightness(1.15) saturate(1.1); }
+.bar-row:hover .bar-fill { filter: brightness(1.12); }
+
+/* ---------- Lists: new entries flash gold ---------- */
+.activity-row { border-radius: 8px; }
+.row-new { animation: row-flash 1.8s ease-out; }
+@keyframes row-flash { 0%, 25% { background-color: color-mix(in srgb, var(--gold) 24%, transparent); } }
+
+/* ---------- Saving ---------- */
+.btn-primary { transition: filter .15s, background-color .3s, transform .15s var(--spring); }
+.btn-primary:active:not(:disabled) { transform: scale(.95); }
+.btn-primary.saved { background: var(--good); animation: btn-pop .5s var(--spring); }
+.btn-primary.saved::after {
+  content: "\2713";
+  display: inline-block;
+  margin-left: .5em;
+  animation: check-pop .5s var(--spring) both;
+}
+@keyframes btn-pop { 40% { transform: scale(1.07); } }
+@keyframes check-pop { from { opacity: 0; transform: scale(0) rotate(-45deg); } }
+
+/* sewing buttons and fabric scraps that burst from a saved form */
+.sew-bit {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  background-color: var(--c);
+}
+.sew-bit.button {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(circle at 35% 35%, rgb(0 0 0 / .42) 0 1.3px, transparent 1.7px),
+    radial-gradient(circle at 65% 35%, rgb(0 0 0 / .42) 0 1.3px, transparent 1.7px),
+    radial-gradient(circle at 35% 65%, rgb(0 0 0 / .42) 0 1.3px, transparent 1.7px),
+    radial-gradient(circle at 65% 65%, rgb(0 0 0 / .42) 0 1.3px, transparent 1.7px);
+  box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / .18);
+}
+.sew-bit.scrap {
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  outline: 1px dashed rgb(255 255 255 / .65);
+  outline-offset: -3px;
+}
+
+/* ---------- Toast springs up ---------- */
+.toast {
+  transform: translate(-50%, 24px) scale(.9);
+  transition: opacity .25s, transform .5s var(--spring);
+}
+.toast.show { transform: translate(-50%, 0) scale(1); }
