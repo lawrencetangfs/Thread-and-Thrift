@@ -1,0 +1,552 @@
+{
+  "_comment": "Sample data for the GitHub Pages demo. Not real residents or real figures.",
+  "sampleVersion": "2026-12-30-a",
+  "donations": [
+    {
+      "date": "2026-10-10",
+      "block": "Block 6",
+      "donor": "Mrs. Lim",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 2.4
+        },
+        {
+          "type": "Denim",
+          "kg": 1.1
+        }
+      ],
+      "kg": 3.5,
+      "createdAt": 1791604800000
+    },
+    {
+      "date": "2026-10-10",
+      "block": "Block 6",
+      "donor": "Puan Aminah",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 1.8
+        }
+      ],
+      "kg": 1.8,
+      "createdAt": 1791604860000
+    },
+    {
+      "date": "2026-10-17",
+      "block": "Block 7",
+      "donor": "Mr. Raj",
+      "notes": "Old jeans and a pair of curtains",
+      "fabrics": [
+        {
+          "type": "Denim",
+          "kg": 3.2
+        },
+        {
+          "type": "Mixed or unsorted",
+          "kg": 0.8
+        }
+      ],
+      "kg": 4.0,
+      "createdAt": 1792209720000
+    },
+    {
+      "date": "2026-10-17",
+      "block": "Block 6",
+      "donor": "Auntie Siew Lan",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Linen",
+          "kg": 1.2
+        },
+        {
+          "type": "Cotton",
+          "kg": 0.9
+        }
+      ],
+      "kg": 2.1,
+      "createdAt": 1792209780000
+    },
+    {
+      "date": "2026-10-24",
+      "block": "Block 5",
+      "donor": "Cik Farah",
+      "notes": "Mostly sportswear, quite stretchy",
+      "fabrics": [
+        {
+          "type": "Polyester / synthetic blend",
+          "kg": 2.0
+        }
+      ],
+      "kg": 2.0,
+      "createdAt": 1792814640000
+    },
+    {
+      "date": "2026-10-24",
+      "block": "Block 6",
+      "donor": "Mrs. Lim",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 1.5
+        }
+      ],
+      "kg": 1.5,
+      "createdAt": 1792814700000
+    },
+    {
+      "date": "2026-10-31",
+      "block": "Block 6",
+      "donor": "Pak Hassan",
+      "notes": "One unsorted bag, needs sorting",
+      "fabrics": [
+        {
+          "type": "Mixed or unsorted",
+          "kg": 3.4
+        }
+      ],
+      "kg": 3.4,
+      "createdAt": 1793419560000
+    },
+    {
+      "date": "2026-11-07",
+      "block": "Block 6",
+      "donor": "Puan Aminah",
+      "notes": "Silk scarf offcuts",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 2.2
+        },
+        {
+          "type": "Silk / satin",
+          "kg": 0.6
+        }
+      ],
+      "kg": 2.8,
+      "createdAt": 1794024420000
+    },
+    {
+      "date": "2026-11-07",
+      "block": "Block 8",
+      "donor": "Mr. Tan",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Denim",
+          "kg": 2.8
+        }
+      ],
+      "kg": 2.8,
+      "createdAt": 1794024480000
+    },
+    {
+      "date": "2026-11-14",
+      "block": "Block 6",
+      "donor": "Kak Nurul",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 3.1
+        },
+        {
+          "type": "Polyester / synthetic blend",
+          "kg": 1.4
+        }
+      ],
+      "kg": 4.5,
+      "createdAt": 1794629340000
+    },
+    {
+      "date": "2026-11-14",
+      "block": "Block 7",
+      "donor": "Mrs. Devi",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 1.7
+        },
+        {
+          "type": "Linen",
+          "kg": 0.8
+        }
+      ],
+      "kg": 2.5,
+      "createdAt": 1794629400000
+    },
+    {
+      "date": "2026-11-21",
+      "block": "Block 6",
+      "donor": "Auntie Siew Lan",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 2.0
+        }
+      ],
+      "kg": 2.0,
+      "createdAt": 1795234260000
+    },
+    {
+      "date": "2026-11-21",
+      "block": "Block 5",
+      "donor": "Cik Farah",
+      "notes": "Wool jumpers, a bit moth-eaten",
+      "fabrics": [
+        {
+          "type": "Wool",
+          "kg": 1.1
+        },
+        {
+          "type": "Mixed or unsorted",
+          "kg": 1.6
+        }
+      ],
+      "kg": 2.7,
+      "createdAt": 1795234320000
+    },
+    {
+      "date": "2026-11-21",
+      "block": "Block 6",
+      "donor": "Mr. Chong",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Denim",
+          "kg": 2.5
+        }
+      ],
+      "kg": 2.5,
+      "createdAt": 1795234380000
+    },
+    {
+      "date": "2026-11-28",
+      "block": "Block 6",
+      "donor": "Mrs. Lim",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 2.6
+        },
+        {
+          "type": "Denim",
+          "kg": 1.3
+        }
+      ],
+      "kg": 3.9,
+      "createdAt": 1795839240000
+    },
+    {
+      "date": "2026-11-28",
+      "block": "Block 8",
+      "donor": "Encik Zul",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Mixed or unsorted",
+          "kg": 2.2
+        }
+      ],
+      "kg": 2.2,
+      "createdAt": 1795839300000
+    },
+    {
+      "date": "2026-12-05",
+      "block": "Block 6",
+      "donor": "Puan Aminah",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 1.9
+        }
+      ],
+      "kg": 1.9,
+      "createdAt": 1796444160000
+    },
+    {
+      "date": "2026-12-05",
+      "block": "Block 7",
+      "donor": "Mr. Raj",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Denim",
+          "kg": 2.4
+        },
+        {
+          "type": "Cotton",
+          "kg": 1.2
+        }
+      ],
+      "kg": 3.6,
+      "createdAt": 1796444220000
+    },
+    {
+      "date": "2026-12-12",
+      "block": "Block 6",
+      "donor": "Kak Nurul",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 2.8
+        }
+      ],
+      "kg": 2.8,
+      "createdAt": 1797049080000
+    },
+    {
+      "date": "2026-12-12",
+      "block": "Block 6",
+      "donor": "Mrs. Lim",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Denim",
+          "kg": 1.6
+        },
+        {
+          "type": "Linen",
+          "kg": 0.7
+        }
+      ],
+      "kg": 2.3,
+      "createdAt": 1797049140000
+    },
+    {
+      "date": "2026-12-12",
+      "block": "Block 5",
+      "donor": "Cik Farah",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Polyester / synthetic blend",
+          "kg": 1.8
+        }
+      ],
+      "kg": 1.8,
+      "createdAt": 1797049200000
+    },
+    {
+      "date": "2026-12-19",
+      "block": "Block 6",
+      "donor": "Mr. Chong",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 2.3
+        }
+      ],
+      "kg": 2.3,
+      "createdAt": 1797654060000
+    },
+    {
+      "date": "2026-12-19",
+      "block": "Block 8",
+      "donor": "Mr. Tan",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Denim",
+          "kg": 3.0
+        }
+      ],
+      "kg": 3.0,
+      "createdAt": 1797654120000
+    },
+    {
+      "date": "2026-12-19",
+      "block": "Block 7",
+      "donor": "Mrs. Devi",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 1.4
+        },
+        {
+          "type": "Silk / satin",
+          "kg": 0.5
+        }
+      ],
+      "kg": 1.9,
+      "createdAt": 1797654180000
+    },
+    {
+      "date": "2026-12-19",
+      "block": "Block 6",
+      "donor": "Auntie Siew Lan",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Mixed or unsorted",
+          "kg": 2.1
+        }
+      ],
+      "kg": 2.1,
+      "createdAt": 1797654240000
+    },
+    {
+      "date": "2026-12-26",
+      "block": "Block 6",
+      "donor": "Pak Hassan",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Cotton",
+          "kg": 2.7
+        }
+      ],
+      "kg": 2.7,
+      "createdAt": 1798259100000
+    },
+    {
+      "date": "2026-12-26",
+      "block": "Block 6",
+      "donor": "Encik Zul",
+      "notes": "",
+      "fabrics": [
+        {
+          "type": "Mixed or unsorted",
+          "kg": 1.9
+        }
+      ],
+      "kg": 1.9,
+      "createdAt": 1798259160000
+    }
+  ],
+  "items": [
+    {
+      "date": "2026-10-24",
+      "itemType": "Tote bag",
+      "quantity": 4,
+      "destination": "Returned to donor",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1792828800000
+    },
+    {
+      "date": "2026-10-31",
+      "itemType": "Cleaning rag",
+      "quantity": 15,
+      "destination": "Still with us",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1793433660000
+    },
+    {
+      "date": "2026-11-07",
+      "itemType": "Tote bag",
+      "quantity": 6,
+      "destination": "Sold",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1794038520000,
+      "saleAmount": 36
+    },
+    {
+      "date": "2026-11-14",
+      "itemType": "Cushion cover",
+      "quantity": 2,
+      "destination": "Returned to donor",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1794643380000
+    },
+    {
+      "date": "2026-11-21",
+      "itemType": "Tote bag",
+      "quantity": 5,
+      "destination": "Local shop",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1795248240000
+    },
+    {
+      "date": "2026-11-21",
+      "itemType": "Cleaning rag",
+      "quantity": 20,
+      "destination": "Family in need",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1795248300000
+    },
+    {
+      "date": "2026-11-28",
+      "itemType": "Tote bag",
+      "quantity": 8,
+      "destination": "Sold",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1795853160000,
+      "saleAmount": 64
+    },
+    {
+      "date": "2026-11-28",
+      "itemType": "Kids' clothing",
+      "quantity": 3,
+      "destination": "Family in need",
+      "madeBy": "Kak Nurul",
+      "createdAt": 1795853220000
+    },
+    {
+      "date": "2026-12-05",
+      "itemType": "Cushion cover",
+      "quantity": 3,
+      "destination": "Sold",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1796458080000,
+      "saleAmount": 45
+    },
+    {
+      "date": "2026-12-12",
+      "itemType": "Tote bag",
+      "quantity": 3,
+      "destination": "Sold",
+      "madeBy": "Pak Karim's sewing group",
+      "createdAt": 1797062940000,
+      "saleAmount": 27
+    },
+    {
+      "date": "2026-12-19",
+      "itemType": "Kids' clothing",
+      "quantity": 2,
+      "destination": "Family in need",
+      "madeBy": "Kak Nurul",
+      "createdAt": 1797667800000
+    }
+  ],
+  "stakeholders": [
+    {
+      "name": "Puan Salmah",
+      "role": "Community Leader",
+      "contact": "via WhatsApp group",
+      "notes": "Chairs the Block 6 residents' committee; agrees the ground-floor hall slots",
+      "createdAt": 1790992800000
+    },
+    {
+      "name": "Building Management Office",
+      "role": "Building Management",
+      "contact": "",
+      "notes": "Approves bin placement and notice-board posters",
+      "createdAt": 1790992800000
+    },
+    {
+      "name": "Pak Karim",
+      "role": "Volunteer Coordinator",
+      "contact": "via WhatsApp group",
+      "notes": "Leads the Saturday sewing group",
+      "createdAt": 1791165600000
+    },
+    {
+      "name": "Kedai Jahit Maju",
+      "role": "Shop Partner",
+      "contact": "",
+      "notes": "Interested in stocking tote bags on consignment",
+      "createdAt": 1794448800000
+    }
+  ]
+}

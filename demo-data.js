@@ -16,17 +16,33 @@
     ["Auntie Siew", "Block 7"], ["Mrs. Devi", "Block 6"],
   ];
   const FABRICS = ["Cotton", "Cotton", "Denim", "Polyester / synthetic blend", "Linen", "Mixed or unsorted", "Silk / satin"];
-  const MAKERS = ["Pak Karim's sewing group", "Auntie Wong", "Student volunteers", "Mdm. Lee"];
+  // Free text that residents would type: in Malay when the demo runs in Bahasa Melayu.
+  const inMalay = () => !!(window.LedgerI18n && window.LedgerI18n.lang === "ms");
+  const MAKERS_EN = ["Pak Karim's sewing group", "Auntie Wong", "Student volunteers", "Mdm. Lee"];
+  const MAKERS_MS = ["Kumpulan jahitan Pak Karim", "Auntie Wong", "Sukarelawan pelajar", "Mdm. Lee"];
   const PRICE = { "Tote bag": 12, "Cushion cover": 15, "Table sheet": 18, "Coin pouch": 6, "Cleaning rag": 3, "Patchwork blanket": 45, "Kids' clothing": 10 };
   const TYPES = ["Tote bag", "Tote bag", "Cleaning rag", "Cushion cover", "Table sheet", "Coin pouch", "Patchwork blanket", "Kids' clothing"];
-  const STAKEHOLDERS = [
+  const STAKEHOLDERS_EN = [
     { name: "Block 6 residents' committee", role: "Community Leader", contact: "WhatsApp group", notes: "Shares session posters in the residents' group" },
     { name: "Management office", role: "Building Management", contact: "Office, ground floor", notes: "Approves use of the ground-floor space" },
     { name: "Corner sundry shop", role: "Shop Partner", contact: "Ground floor, unit 3", notes: "Gives our tote bags to customers instead of plastic bags" },
     { name: "Student volunteer lead", role: "Volunteer Coordinator", contact: "Team chat", notes: "Organises the volunteer rota for each session" },
   ];
-  const COMMENTS_BEFORE = ["Not sure I can sew, but happy to try", "Curious to see what we make", "", "", "Brought my old curtains"];
-  const COMMENTS_AFTER = ["Learnt to use the machine!", "Lovely to meet the neighbours", "My grandson loved the tote bag", "", "", "Can we do this every fortnight?", "The aunties are great teachers"];
+  const STAKEHOLDERS_MS = [
+    { name: "Jawatankuasa penduduk Blok 6", role: "Community Leader", contact: "Kumpulan WhatsApp", notes: "Berkongsi poster sesi dalam kumpulan penduduk" },
+    { name: "Pejabat pengurusan", role: "Building Management", contact: "Pejabat, tingkat bawah", notes: "Meluluskan penggunaan ruang tingkat bawah" },
+    { name: "Kedai runcit di sudut", role: "Shop Partner", contact: "Tingkat bawah, unit 3", notes: "Memberi beg jinjing kami kepada pelanggan sebagai ganti beg plastik" },
+    { name: "Ketua sukarelawan pelajar", role: "Volunteer Coordinator", contact: "Sembang pasukan", notes: "Menyusun jadual sukarelawan bagi setiap sesi" },
+  ];
+  const COMMENTS_BEFORE_EN = ["Not sure I can sew, but happy to try", "Curious to see what we make", "", "", "Brought my old curtains"];
+  const COMMENTS_BEFORE_MS = ["Tak pasti saya pandai menjahit, tapi gembira untuk mencuba", "Ingin tahu apa yang kami akan hasilkan", "", "", "Saya bawa langsir lama saya"];
+  const COMMENTS_AFTER_EN = ["Learnt to use the machine!", "Lovely to meet the neighbours", "My grandson loved the tote bag", "", "", "Can we do this every fortnight?", "The aunties are great teachers"];
+  const COMMENTS_AFTER_MS = ["Dah belajar guna mesin jahit!", "Seronok berjumpa jiran-jiran", "Cucu saya suka beg jinjing itu", "", "", "Boleh buat ini setiap dua minggu?", "Mak cik-mak cik semua pandai mengajar"];
+  const text = () => inMalay()
+    ? { MAKERS: MAKERS_MS, STAKEHOLDERS: STAKEHOLDERS_MS, COMMENTS_BEFORE: COMMENTS_BEFORE_MS, COMMENTS_AFTER: COMMENTS_AFTER_MS,
+        washed: "Sudah dibasuh dan dilipat", busiest: "Bulatan jahitan paling ramai setakat ini" }
+    : { MAKERS: MAKERS_EN, STAKEHOLDERS: STAKEHOLDERS_EN, COMMENTS_BEFORE: COMMENTS_BEFORE_EN, COMMENTS_AFTER: COMMENTS_AFTER_EN,
+        washed: "Washed and folded", busiest: "Busiest circle so far" };
 
   // A seeded random number generator, so the demo tells the same story every time.
   function rng(seed) {
@@ -54,7 +70,7 @@
     let n = 0, stamp = Date.now() - 1e9;
     const put = (col, doc) => { data[col]["seed" + (++n)] = Object.assign(doc, { createdAt: (stamp += 60000) }); };
 
-    STAKEHOLDERS.forEach((s) => put("stakeholders", Object.assign({}, s)));
+    text().STAKEHOLDERS.forEach((s) => put("stakeholders", Object.assign({}, s)));
 
     for (let back = 4; back >= 0; back--) {
       const first = new Date(ty, tm - 1 - back, 1);
@@ -72,19 +88,19 @@
         if (r() < 0.35) fabrics.push({ type: pick(FABRICS), kg: round(between(0.5, 1.8), 1) });
         const kg = round(fabrics.reduce((s, f) => s + f.kg, 0), 2);
         monthKg += kg;
-        put("donations", { date: day(int(1, last)), block, donor, notes: r() < 0.2 ? "Washed and folded" : "", fabrics, kg });
+        put("donations", { date: day(int(1, last)), block, donor, notes: r() < 0.2 ? text().washed : "", fabrics, kg });
       }
 
       // The month's sewing circle and what it made.
       put("sessions", {
         date: sessionDate, participants: int(8, 13), volunteers: int(7, 12),
-        usedKg: round(monthKg * between(0.68, 0.82), 1), notes: back === 0 ? "Busiest circle so far" : "",
+        usedKg: round(monthKg * between(0.68, 0.82), 1), notes: back === 0 ? text().busiest : "",
       });
       const makes = int(3, 5);
       for (let i = 0; i < makes; i++) {
         const itemType = pick(TYPES), quantity = itemType === "Cleaning rag" ? int(6, 12) : int(2, 6);
         const dest = back === 0 && i < 3 ? "Still with us" : pick(["Returned to donor", "Family in need", "Local shop", "Local shop", "Sold", "Still with us"]);
-        const item = { date: sessionDate, itemType, quantity, destination: dest, madeBy: pick(MAKERS) };
+        const item = { date: sessionDate, itemType, quantity, destination: dest, madeBy: pick(text().MAKERS) };
         if (dest === "Sold") item.saleAmount = quantity * PRICE[itemType];
         if (back > 0 && dest === "Still with us") { item.destination = "Family in need"; item.handedOn = day(Math.min(last, sessionDay + 7)); }
         put("items", item);
@@ -92,10 +108,10 @@
 
       // Feedback before and after the circle.
       for (let i = 0; i < int(4, 5); i++) {
-        put("feedback", { date: sessionDate, when: "Before", who: pick(["Participant", "Participant", "Volunteer", "Family member"]), rating: int(3, 4), comment: pick(COMMENTS_BEFORE) });
+        put("feedback", { date: sessionDate, when: "Before", who: pick(["Participant", "Participant", "Volunteer", "Family member"]), rating: int(3, 4), comment: pick(text().COMMENTS_BEFORE) });
       }
       for (let i = 0; i < int(5, 7); i++) {
-        put("feedback", { date: sessionDate, when: "After", who: pick(["Participant", "Participant", "Volunteer", "Family member", "Community leader"]), rating: r() < 0.7 ? 5 : 4, comment: pick(COMMENTS_AFTER) });
+        put("feedback", { date: sessionDate, when: "After", who: pick(["Participant", "Participant", "Volunteer", "Family member", "Community leader"]), rating: r() < 0.7 ? 5 : 4, comment: pick(text().COMMENTS_AFTER) });
       }
     }
 
@@ -105,7 +121,7 @@
       d.setDate(d.getDate() - w * 7 - ((d.getDay() + 1) % 7));   // that week's Saturday, never after today
       if (d > today) continue;
       const itemType = pick(["Tote bag", "Tote bag", "Coin pouch", "Cushion cover"]), quantity = int(1, 4);
-      put("items", { date: iso(d), itemType, quantity, destination: "Sold", saleAmount: quantity * PRICE[itemType], madeBy: pick(MAKERS) });
+      put("items", { date: iso(d), itemType, quantity, destination: "Sold", saleAmount: quantity * PRICE[itemType], madeBy: pick(text().MAKERS) });
     }
     return data;
   }
@@ -128,7 +144,7 @@
       [24, () => {                                   // something comes off the machine
         const itemType = pick(TYPES), quantity = itemType === "Cleaning rag" ? int(3, 8) : int(1, 3);
         const destination = pick(["Still with us", "Still with us", "Family in need", "Local shop", "Sold", "Returned to donor"]);
-        const item = { date: todayISO(), itemType, quantity, destination, madeBy: pick(MAKERS) };
+        const item = { date: todayISO(), itemType, quantity, destination, madeBy: pick(text().MAKERS) };
         if (destination === "Sold") item.saleAmount = quantity * PRICE[itemType];
         return add("items", item);
       }],
@@ -143,7 +159,7 @@
       }],
       [18, () => add("feedback", {                   // someone rates the session
         date: todayISO(), when: r() < 0.25 ? "Before" : "After", who: pick(["Participant", "Volunteer", "Family member"]),
-        rating: r() < 0.65 ? 5 : r() < 0.8 ? 4 : 3, comment: r() < 0.4 ? pick(COMMENTS_AFTER) : "",
+        rating: r() < 0.65 ? 5 : r() < 0.8 ? 4 : 3, comment: r() < 0.4 ? pick(text().COMMENTS_AFTER) : "",
       })],
       [12, (state) => {                              // another person joins the latest circle
         const session = state.sessions.filter((s) => s.id && s.date)
